@@ -1,4 +1,5 @@
 # Crate
+
 ## CS 4300 - Team 7
 
 Crate is an online personal audio storage platform where you can store (copyright-free) media and access it anywhere.
@@ -6,7 +7,6 @@ Crate is an online personal audio storage platform where you can store (copyrigh
 [![Django Tests](https://github.com/CS4300-CS5300-FA26/team-7/actions/workflows/django.yml/badge.svg)](https://github.com/CS4300-CS5300-FA26/team-7/actions/workflows/django.yml)
 [![Coverage](https://github.com/CS4300-CS5300-FA26/team-7/actions/workflows/coverage.yml/badge.svg)](https://github.com/CS4300-CS5300-FA26/team-7/actions/workflows/coverage.yml)
 [![Behave Tests](https://github.com/CS4300-CS5300-FA26/team-7/actions/workflows/behave-tests.yml/badge.svg)](https://github.com/CS4300-CS5300-FA26/team-7/actions/workflows/behave-tests.yml)
-
 
 ## AI Usage
 
@@ -28,6 +28,9 @@ Crate is an online personal audio storage platform where you can store (copyrigh
 - Sprint 2: Claude - Helped with the filter logic, html updates, and filter tests
 
 - Sprint 3: Claude - Helped with forgot password implimentation and tests
+- Sprint 3: ChatGPT Edu - Helped add album art and edit song details
+- Sprint 3: Claude - Helped me pick an API and refactor the search feature to query it.
+- Sprint 3: Claude - Helped with all tests regarding the Search feature and API
 
 ## Dev Guide To Run The App
 
@@ -41,3 +44,18 @@ Crate is an online personal audio storage platform where you can store (copyrigh
 - Click on link produced by runserver command
 
 ## [Deployed Webapp link](https://www.crate-music.app)
+
+### Song cover art on Cloudinary
+
+Song cover images use `MediaCloudinaryStorage` and audio uses
+`VideoMediaCloudinaryStorage`. Set `CLOUDINARY_URL` in the environment
+(e.g. Heroku config vars) using your Cloudinary account's credentials.
+Never commit the real URL or API secret. Run `python manage.py migrate`
+when deploying. New or replacement cover uploads are stored on Cloudinary,
+so thumbnails in the song list and playlists survive dyno restarts.
+
+**Existing covers:** This change does not automatically migrate images
+previously saved to local `media/covers/`. If those files still exist,
+re-upload them through Edit Song after deployment. If they were lost on
+Heroku's ephemeral filesystem, obtain the originals and re-upload.
+Changing the storage backend alone does not transfer existing images.
