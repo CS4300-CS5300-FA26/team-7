@@ -21,6 +21,8 @@ from django.conf.urls.static import static
 
 # allows us to take our views and create a url to that page
 from crate import views
+#for password reset
+from django.contrib.auth import views as auth_views
 
 
 urlpatterns = [
@@ -64,8 +66,6 @@ urlpatterns = [
         name='remove_song_from_playlist',
     ),
  
-    #For user authentication
-    path('accounts/', include('django.contrib.auth.urls')),
     # Custom signup URL
     path('accounts/signup/', views.signup_view, name='signup'),
     path('my_account/', views.my_account, name='my_account'),
@@ -82,9 +82,22 @@ urlpatterns = [
     #######################################
     #forgot password
     #######################################
+    path("accounts/password_reset/", auth_views.PasswordResetView.as_view(
+    template_name="password_reset/password_reset_form.html",
+    email_template_name="password_reset/password_reset_email.html",
+    ), name="password_reset"),
+    path("accounts/password_reset/done/", auth_views.PasswordResetDoneView.as_view(
+    template_name="password_reset/password_reset_done.html",
+    ), name="password_reset_done"),
+    path("accounts/reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
+    template_name="password_reset/password_reset_confirm.html",
+    ), name="password_reset_confirm"),
+    path("accounts/reset/done/", auth_views.PasswordResetCompleteView.as_view(
+    template_name="password_reset/password_reset_complete.html",
+    ), name="password_reset_complete"),
 
-    path("forgot-password/", views.forgot_password, name="forgot_password"),
-    path("verify-code/", views.verify_code, name="verify_code")
+    #For user authentication
+    path('accounts/', include('django.contrib.auth.urls')),
 ]
 
 #serve media files statically during local development

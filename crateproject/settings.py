@@ -133,15 +133,6 @@ STORAGES = {
 }
 
 
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
-
 
 LOGIN_URL = 'login'  # Maps to the name='login' path in your URLs
 
@@ -183,7 +174,9 @@ else:
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
 
 DEFAULT_FROM_EMAIL = "noreply.crate@gmail.com"
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "www.crate-music.app"]
-CSRF_TRUSTED_ORIGINS = ["https://www.crate-music.app"]
+# Reset links expire after 1 hour
+PASSWORD_RESET_TIMEOUT = 3600
+# Makes the emailed links use https on Heroku
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Tests do not run collectstatic; use a plain static storage backend for them.
 TEST_RUNNER = "crateproject.test_runner.StaticFilesTestRunner"

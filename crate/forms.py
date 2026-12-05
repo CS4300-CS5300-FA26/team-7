@@ -25,14 +25,3 @@ class EditSongForm(forms.ModelForm):
 #######################################
 #forgot password
 #######################################
-
-class ForgotPasswordForm(forms.Form):
-    email = forms.EmailField()
-
-
-class VerifyCodeForm(forms.Form):
-    code = forms.CharField(
-        min_length=6,
-        max_length=6,
-        widget=forms.TextInput(attrs={"autocomplete": "one-time-code", "inputmode": "numeric"}),
-    )

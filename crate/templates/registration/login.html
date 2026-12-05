@@ -18,7 +18,7 @@
       </div>
       {% endfor %}
       <button type="submit" class="btn btn-primary crate-primary w-100 py-2"><i class="fa-solid fa-right-to-bracket"></i>Log In</button>
-      <div class="text-center mt-3"><a href="{% url 'forgot_password' %}" class="crate-link">Forgot password?</a></div>
+      <a href="{% url 'password_reset' %}" class="btn btn-link">Forgot password?</a>
     </form>
     <p class="text-center mt-4 mb-0 text-slate-600">New to Crate? <a class="crate-link fw-semibold" href="{% url 'signup' %}">Create an account</a></p>
   </div>
