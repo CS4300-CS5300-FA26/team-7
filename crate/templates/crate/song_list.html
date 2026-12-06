@@ -145,6 +145,13 @@
 			{% endif %}
 		{% endif %}
 		<a class="btn btn-primary" href="{% url 'upload_song' %}"><i class="fa-solid fa-upload"></i>Upload Songs</a>
-
+		<script>
+			document.addEventListener('submit', e => {
+				const f = e.target.closest('.js-confirm-delete');
+				if (f && !confirm(`Are you sure you want to delete "${f.dataset.title}"?`)) {
+					e.preventDefault();
+				}
+			});
+		</script>
 	</div>
 {% endblock %}
