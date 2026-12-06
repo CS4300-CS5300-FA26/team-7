@@ -26,6 +26,5 @@ jobs:
         - name: Run Behave Tests
           env:
             CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-            DJANGO_DEBUG: True
           run: |
             python manage.py behave
