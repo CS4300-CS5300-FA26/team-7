@@ -26,6 +26,6 @@ jobs:
         - name: Run Behave Tests
           env:
             CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
-            GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+            DJANGO_DEBUG: True
           run: |
             python manage.py behave
