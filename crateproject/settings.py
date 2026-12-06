@@ -183,7 +183,7 @@ TEST_RUNNER = "crateproject.test_runner.StaticFilesTestRunner"
 
 ALLOWED_HOSTS = ["localhost", "127.0.0.1", "www.crate-music.app"]
 CSRF_TRUSTED_ORIGINS = ["https://www.crate-music.app"]
-
+'''
 # Enforce stricter security on prod
 if not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") # Heroku sets this
@@ -192,3 +192,4 @@ if not DEBUG:
     CSRF_COOKIE_SECURE = True
     SECURE_HSTS_SECONDS = 31536000
     SECURE_HSTS_INCLUDE_SUBDOMAINS = True
+    '''
