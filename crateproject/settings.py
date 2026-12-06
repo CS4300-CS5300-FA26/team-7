@@ -180,3 +180,6 @@ PASSWORD_RESET_TIMEOUT = 3600
 SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Tests do not run collectstatic; use a plain static storage backend for them.
 TEST_RUNNER = "crateproject.test_runner.StaticFilesTestRunner"
+
+ALLOWED_HOSTS = ["localhost", "127.0.0.1", "www.crate-music.app"]
+CSRF_TRUSTED_ORIGINS = ["https://www.crate-music.app"]
