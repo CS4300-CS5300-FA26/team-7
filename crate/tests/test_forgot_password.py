@@ -114,8 +114,10 @@ class PasswordResetTests(TestCase):
         self.assertEqual(response.status_code, 200)
         # refresh the user data from the database
         self.user.refresh_from_db()
-        # passes if the old password is still valid
+        # passes if the old password is still valid and the new passwords aren't
         self.assertTrue(self.user.check_password("old-password-123"))
+        self.assertFalse(self.user.check_password("BrandNewPass-9876!"))
+        self.assertFalse(self.user.check_password("different-pass-123"))
 
     # test that the reset link cannot be reused after a successful password reset
     def test_link_cannot_be_reused(self):
