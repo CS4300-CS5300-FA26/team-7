@@ -24,7 +24,6 @@ jobs:
 
     - name: Run tests
       env:
-        DJANGO_DEBUG: True
         CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
       run: python manage.py test
 
