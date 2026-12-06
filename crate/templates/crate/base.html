@@ -762,7 +762,11 @@
                 load(url.href, { method: 'POST', body: data, fallbackForm: form }, 'push');
             }
         });
-
+        document.querySelectorAll('.js-confirm-delete').forEach(f =>
+            f.addEventListener('submit', e => {
+            if (!confirm(`Are you sure you want to delete "${f.dataset.title}"?`))
+            e.preventDefault();
+            }));
         // ---------- back and forward buttons ----------
 
         window.addEventListener('popstate', function (event) {
