@@ -27,7 +27,6 @@ jobs:
       env:
         CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
         GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
-        DJANGO_DEBUG: False
 
       run: python manage.py test
   deploy:
