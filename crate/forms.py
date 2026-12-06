@@ -22,6 +22,3 @@ class EditSongForm(forms.ModelForm):
             raise forms.ValidationError('Enter a four-digit release year.')
         return year
 
-#######################################
-#forgot password
-#######################################

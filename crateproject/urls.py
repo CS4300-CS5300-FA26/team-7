@@ -82,16 +82,25 @@ urlpatterns = [
     #######################################
     #forgot password
     #######################################
+
+    #Page where user enters their email
+    #Shows template for entering password, and structure for sent email
     path("accounts/password_reset/", auth_views.PasswordResetView.as_view(
     template_name="password_reset/password_reset_form.html",
     email_template_name="password_reset/password_reset_email.html",
     ), name="password_reset"),
+
+    #Page that shows after the user has submitted the password reset form (tells user to check their email)
     path("accounts/password_reset/done/", auth_views.PasswordResetDoneView.as_view(
     template_name="password_reset/password_reset_done.html",
     ), name="password_reset_done"),
+
+    #Page that the emailed link takes the user to, where they can enter a new password
     path("accounts/reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
     template_name="password_reset/password_reset_confirm.html",
     ), name="password_reset_confirm"),
+
+    #Confirmation page that the password has been reset successfully
     path("accounts/reset/done/", auth_views.PasswordResetCompleteView.as_view(
     template_name="password_reset/password_reset_complete.html",
     ), name="password_reset_complete"),
