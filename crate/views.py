@@ -20,13 +20,14 @@ from django.db.models.functions import Lower, Coalesce
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash, login, get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
+from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 
 
 from crate.models import Song, Playlist, read_audio_metadata
 from crate import itunes
 from .forms import SongForm, EditSongForm
+from .forms import EmailUserCreationForm as UserCreationForm
 
 # ============ VIEWS ==============
 
