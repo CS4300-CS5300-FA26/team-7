@@ -114,6 +114,22 @@ class Song(models.Model):
     def __str__(self):
         return str(f"{self.title} — {self.artist}")
         # ---- duration handling ----
+
+    @property
+    def is_uploaded(self):
+        """True for a user-uploaded song: its audio lives in Cloudinary.
+        Songs added from search have no audio_file and play a royalty-free sample.
+        TODO: when the dedicated `is_uploaded` BooleanField + migration land,
+        return that field here instead of deriving it. Every caller uses this
+        property, so that's the only line that changes."""
+        return bool(self.audio_file)
+
+    @property
+    def can_recommend(self):
+        """Whether this song is eligible for AI recommendations. Uploaded songs
+        lack the clean title/artist metadata the model needs, so they're gated
+        out. (Web/search results aren't Song rows and are always eligible.)"""
+        return (not self.is_uploaded) and bool(self.title) and bool(self.artist)
  
     def _has_new_audio(self):
         """True when an audio file has been assigned but not yet stored."""

@@ -26,6 +26,8 @@ from django.core.paginator import Paginator
 
 from crate.models import Song, Playlist, read_audio_metadata
 from crate import itunes
+from crate import recommendations as rec_client
+
 from .forms import SongForm, EditSongForm
 from .forms import EmailUserCreationForm as UserCreationForm
 
@@ -218,10 +220,57 @@ def my_account(request):
     # renders template and passes the form
     return render(request, 'crate/my_account.html', {'form': form})
 
-''' Renders the recommendations page. Placeholder — no data wired up yet. '''
+'''
+Songs and artists similar to the currently playing song.
+
+The currently playing song is passed statelessly as ?title=&artist= (set by the
+info button on web results). With no song, we show a prompt instead of calling
+the API (Scenario 3). Recommendations are only offered for songs with real
+metadata — uploaded songs are gated out via Song.can_recommend, and the info
+button that reaches this view only appears on web/search results.
+'''
 @login_required
 def recommendations(request):
-    return render(request, 'crate/recommendations.html')
+    title = request.GET.get('title', '').strip()
+    artist = request.GET.get('artist', '').strip()
+
+    # Scenario 3: nothing playing -> ask the user to pick a song
+    if not title:
+        return render(request, 'crate/recommendations.html', {'no_song': True})
+
+    context = {
+        'no_song': False,
+        'seed_title': title,
+        'seed_artist': artist,
+        'seed_audio_url': ROYALTY_FREE_AUDIO_URL,
+        'rec_songs': [],
+        'rec_artists': [],
+        'rec_error': False,
+    }
+    try: 
+        data = rec_client.get_recommendations(title, artist)
+        context['rec_songs'] = data['songs']
+        context['rec_artists'] = data['artists']
+    except (requests.RequestException, ValueError):
+        # network error, missing API key, or unparseable response
+        context['rec_error'] = True
+
+    return render(request, 'crate/recommendations.html', context)
+
+'''
+Artist page for a recommended artist: their songs and albums, from iTunes.
+Reached from the recommendations page via ?name=<artist>.
+'''
+@login_required
+def artist_detail(request):
+    name = request.GET.get('name', '').strip()
+    context = {'name': name, 'artist': None, 'lookup_error': False}
+    if name:
+        try:
+            context['artist'] = itunes.lookup_artist(name)
+        except requests.RequestException:
+            context['lookup_error'] = True
+    return render(request, 'crate/artist_detail.html', context)
 
 '''Upload a song to crate'''
 @login_required

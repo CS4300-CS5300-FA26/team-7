@@ -34,6 +34,7 @@ urlpatterns = [
     path('search/', views.search, name='search'),
 
     path('recommendations/', views.recommendations, name='recommendations'),
+    path('artist/', views.artist_detail, name='artist_detail'),
     
     path('playlists/', views.playlists, name='playlists'),
     path('playlists/create/', views.create_playlist, name='create_playlist'),
