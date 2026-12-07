@@ -11,14 +11,14 @@
         {% if no_song %}
         {# Scenario 3: no song is playing #}
         <div class="crate-feature mt-4 text-center">
-            <p class="fs-5 mb-2"><i class=fa-solid fa-circle-info text-primary"></i> No song is playing.</p>
+            <p class="fs-5 mb-2"><i class="fa-solid fa-circle-info text-primary"></i> No song is playing.</p>
             <p class="text-muted mb-3">Select a song to play to get recommendations.</p>
             <a href="{% url 'search' %}" class="btn btn-primary">
                 <i class="fa-solid fa-magnifying-glass"></i> Find a Song
-            </a>"
+            </a>
         </div>
 
-        {% else%}
+        {% else %}
         {# The currently playing song these recommendations are based on #}
         <div class="crate-feature mt-4 mb-4">
             <p class="text-muted small mb-1">Based on what's playing</p>
@@ -41,7 +41,7 @@
                 <tr>
                     <th>Title</th>
                     <th>Artist</th>
-                    <th>Play &amp; refresh</th>
+                    <th>Play</th>
                 </tr>
             </thead>
             <tbody>
@@ -50,8 +50,6 @@
                     <td>{{ song.title }}</td>
                     <td>{{ song.artist }}</td>
                     <td>
-                        {# Selecting a recommended song makes it the new seed: it plays on the
-                           next page load and the lists refresh around it (Scenario 2). #}
                         <a class="btn btn-sm btn-primary"
                             href="{% url 'recommendations' %}?title={{ song.title|urlencode }}&artist={{ song.artist|urlencode }}"
                             title="Play {{ song.title }} and refresh recommendations">
