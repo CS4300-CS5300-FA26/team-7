@@ -142,6 +142,7 @@
                 <th>Album</th>
                 <th>Length</th>
                 <th>Play</th>
+                <th>Info</th>
             </tr>
         </thead>
         <tbody>
@@ -159,13 +160,20 @@
                 <td>{{ r.length }}</td>
                 <td>
                     <audio controls preload="none" src="{{ r.audio_url }}"
-                        title="Royalty-free smaple for {{ r.title }}"></audio>
+                        title="Royalty-free sample for {{ r.title }}"></audio>
+                </td>
+                <td>
+                    <a class="btn btn-sm btn-outline-primary"
+                    href="{% url 'recommendations' %}?title={{ r.title|urlencode }}&artist={{ r.artist|urlencode }}"
+                    title="Get recommendations based on {{ r.title }}">
+                        <i class="fa-solid fa-circle-info"></i>
+                    </a>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-    <p class=""tesxt-muted small">Web results play a royalty-free sample, not the original recording</p>
+    <p class=""text-muted small">Web results play a royalty-free sample, not the original recording</p>
 
     {% if web_page.paginator.num_pages > 1 %}
     <nav aria-label="Web Results Pages" class="mt-3">
@@ -177,7 +185,7 @@
             {% endif %}
             {% for num in page_range %}
                 {% if num == web_page.paginator.ELLIPSIS %}
-                <li class="page-item disabled"><span class=page-link">{{ num }}</span></li>
+                <li class="page-item disabled"><span class="page-link">{{ num }}</span></li>
                 {% elif num == web_page.number %}
                 <li class="page-item active"><span class="page-link">{{ num }}</span></li>
                 {% else %}

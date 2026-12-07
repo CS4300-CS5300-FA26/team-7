@@ -42,7 +42,7 @@ def lookup_artist(name, *, song_limit=10, timeout=10):
     Returns {"name", "artist_url", "songs": [...], "albums": [...]} or None if
     no matching artist is found. Used when a user clicks a recommended artist.
     """
-    # Step 1: reslolve the name to an iTunes artistId.
+    # Step 1: resolve the name to an iTunes artistId.
     search_resp = requests.get(
         SEARCH_URL,
         params={"term": name, "entity": "musicArtist", "limit": 1},
@@ -65,7 +65,7 @@ def lookup_artist(name, *, song_limit=10, timeout=10):
     song_resp.raise_for_status()
     album_resp = requests.get(
         LOOKUP_URL,
-        params={"id": artist_id, "entity": "albumn"},
+        params={"id": artist_id, "entity": "album"},
         timeout=timeout,
     )
     album_resp.raise_for_status()
@@ -82,7 +82,7 @@ def lookup_artist(name, *, song_limit=10, timeout=10):
     ]
     albums = [
         {
-            "title": r.get("collectionNmae", ""),
+            "title": r.get("collectionName", ""),
             "year": (r.get("releaseDate", "") or "")[:4],
             "artwork": r.get("artworkUrl100", ""),
             "track_count": r.get("trackCount"),

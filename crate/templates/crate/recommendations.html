@@ -7,5 +7,93 @@
 {% block content %}
 	<div class="container mt-5 crate-page">
         <h1>Recommendations</h1>
+
+        {% if no_song %}
+        {# Scenario 3: no song is playing #}
+        <div class="crate-feature mt-4 text-center">
+            <p class="fs-5 mb-2"><i class=fa-solid fa-circle-info text-primary"></i> No song is playing.</p>
+            <p class="text-muted mb-3">Select a song to play to get recommendations.</p>
+            <a href="{% url 'search' %}" class="btn btn-primary">
+                <i class="fa-solid fa-magnifying-glass"></i> Find a Song
+            </a>"
+        </div>
+
+        {% else%}
+        {# The currently playing song these recommendations are based on #}
+        <div class="crate-feature mt-4 mb-4">
+            <p class="text-muted small mb-1">Based on what's playing</p>
+            <h2 class="h5 mb-1">{{ seed_title }}</h2>
+            <p class="text-muted mb-2">{{ seed_artist }}</p>
+            <audio id="now-playing" controls autoplay preload="none"
+                src="{{ seed_audio_url }}"
+                title="Royalty-free music for {{ seed_title }}"></audio>
+        </div>
+
+        {% if rec_error %}
+        <p class="text-muted">Couldn't load recommendations right now. Try again in a moment.</p>
+
+        {% else %}
+        {# --- Similar Songs --- #}
+        <h2 class="h5 mt-4">Similar Songs</h2>
+        {% if rec_songs %}
+        <table class="table table-hover crate-table align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Play &amp; refresh</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for song in rec_songs %}
+                <tr>
+                    <td>{{ song.title }}</td>
+                    <td>{{ song.artist }}</td>
+                    <td>
+                        {# Selecting a recommended song makes it the new seed: it plays on the
+                           next page load and the lists refresh around it (Scenario 2). #}
+                        <a class="btn btn-sm btn-primary"
+                            href="{% url 'recommendations' %}?title={{ song.title|urlencode }}&artist={{ song.artist|urlencode }}"
+                            title="Play {{ song.title }} and refresh recommendations">
+                            <i class="fa-solid fa-play"></i> Play
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No similar songs found.</p>
+        {% endif %}
+
+        {# --- Similar artists --- #}
+        <h2 class="h5 mt-4">Similar Artists</h2>
+        {% if rec_artists %}
+        <ul class="list-group">
+            {% for name in rec_artists %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ name }}</span>
+                <a class="btn btn-sm btn-outline-primary"
+                    href="{% url 'artist_detail' %}?name={{ name|urlencode }}">
+                    View Artist <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">No similar artists found.</p>
+        {% endif %}
+
+        {% endif %}{# rec_error #}
+        {% endif %}{# no_song #}
     </div>
+
+    <script>
+        // Nudge the seed song to start playing. Browsers may still block autoplay
+        // until the user interacts; the controls are there as a fallback.
+        (function () {
+            var a = document.getElementById('now-playing');
+            if (a) {var p = a.play(); if (p) { p.catch(function () {}); } }
+        })();
+    </script>
 {% endblock %}
