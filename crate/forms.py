@@ -56,13 +56,11 @@ class EditProfileForm(forms.ModelForm):
 
     def clean_image(self):
         image = self.cleaned_data.get("image")
-        supported_types = {".jpg", ".jpeg", ".png", ".gif", ".webp", ".bmp"}
-        if image and "." in image.name:
-            extension = "." + image.name.rsplit(".", 1)[-1].lower()
-            if extension not in supported_types:
-                raise forms.ValidationError(
-                    "This file type is not supported."
-                )
+        supported_formats = {"JPEG", "PNG", "GIF", "WEBP", "BMP"}
+        if image and getattr(getattr(image, "image", None), "format", None) not in supported_formats:
+            raise forms.ValidationError(
+                "This file type is not supported."
+            )
         return image
 
     def save(self, commit=True):
