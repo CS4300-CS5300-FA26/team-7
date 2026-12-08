@@ -22,6 +22,8 @@ from django.contrib.auth import update_session_auth_hash, login, get_user_model
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
+from django.contrib.auth import logout
+from .forms import DeleteAccountForm
 
 
 from crate.models import Song, Playlist, UserProfile, read_audio_metadata
@@ -217,11 +219,12 @@ def my_account(request):
         #Display empty form
         form = PasswordChangeForm(request.user)
     # renders template and passes the form
-    return render(request, 'crate/my_account.html', {
-        'form': form,
-        'profile': profile,
-    })
 
+    return render(request, "crate/my_account.html", {
+    "form": form,
+    "delete_form": DeleteAccountForm(user=request.user),
+    "profile": profile,
+})
 
 @login_required
 def edit_profile(request):
@@ -390,3 +393,28 @@ def edit_song(request, song_id):
     else:
         form = EditSongForm(instance=song)
     return render(request, 'crate/edit_song.html', {'form': form, 'song': song})
+
+#######################################
+# Delete account
+#######################################
+
+@require_POST
+@login_required
+def delete_account(request):
+    form = DeleteAccountForm(request.POST, user=request.user)
+
+    if form.is_valid():
+        user = request.user
+        user.delete()
+        logout(request)
+        return redirect("home")
+
+    return render(
+        request,
+        "crate/my_account.html",
+        {
+            "form": None,
+            "delete_form": form,
+        },
+        status=400,
+    )

@@ -84,3 +84,29 @@ class EmailUserCreationForm(UserCreationForm):
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("A user with that email already exists.")
         return email
+
+class DeleteAccountForm(forms.Form):
+    username = forms.CharField(label="Username")
+    password = forms.CharField(
+        label="Password",
+        widget=forms.PasswordInput,
+    )
+    confirm = forms.BooleanField(
+        label="I understand this action cannot be undone."
+    )
+
+    def __init__(self, *args, user, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.user = user
+
+    def clean_username(self):
+        username = self.cleaned_data["username"]
+        if username != self.user.get_username():
+            raise forms.ValidationError("Enter your username to confirm.")
+        return username
+
+    def clean_password(self):
+        password = self.cleaned_data["password"]
+        if not self.user.check_password(password):
+            raise forms.ValidationError("That password is incorrect.")
+        return password

@@ -108,6 +108,9 @@ urlpatterns = [
 
     #For user authentication
     path('accounts/', include('django.contrib.auth.urls')),
+
+    #For delete account
+    path("my_account/delete/", views.delete_account, name="delete_account"),
 ]
 
 #serve media files statically during local development
