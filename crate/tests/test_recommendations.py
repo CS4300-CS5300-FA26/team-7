@@ -58,6 +58,19 @@ class RecommendationsParseTests(TestCase):
         with self.assertRaises(ValueError):
             recommendations._parse("not json at all")
 
+    def test_malformed_shapes_do_not_crash(self):
+        content = json.dumps({
+            "songs": [None, {"title": "A", "artist": "B"}, "oops"],
+            "artists": ["X", None, 123, "X"], 
+        })
+        data = recommendations._parse(content)
+        self.assertEqual(data["songs"], [{"title": "A", "artist": "B"}])
+        self.assertEqual(data["artists"], ["X"])
+
+    def test_non_object_json_raises_value_error(self):
+        with self.assertRaises(ValueError):
+            recommendations._parse(json.dumps(["a", "b"]))
+
 class RecommendationsRequestTests(TestCase):
     """get_recommendations() with requests.post mocked out."""
 

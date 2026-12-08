@@ -68,17 +68,24 @@ def _parse(content):
     try:
         data = json.loads(content)
     except (TypeError, json.JSONDecodeError) as exc:
-        raise ValueError("Could not parse recommendations") from exc 
+        raise ValueError("Could not parse recommendations") from exc
+
+    if not isinstance(data, dict):
+        raise ValueError("Recommendations response was not a JSON object")
 
     songs = []
-    for item in data.get("songs", []):
+    for item in data.get("songs") or []:
+        if not isinstance(item, dict):
+            continue                    # skip null / non-object entries
         song_title = (item.get("title") or "").strip()
         song_artist = (item.get("artist") or "").strip()
         if song_title:
             songs.append({"title": song_title, "artist": song_artist})
 
     artists = []
-    for name in data.get("artists", []):
+    for name in data.get("artists") or []:
+        if not isinstance(name, str):
+            continue                    # skip null / non-string entries
         name = (name or "").strip()
         if name and name not in artists:
             artists.append(name)
