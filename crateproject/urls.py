@@ -69,6 +69,7 @@ urlpatterns = [
     # Custom signup URL
     path('accounts/signup/', views.signup_view, name='signup'),
     path('my_account/', views.my_account, name='my_account'),
+    path('my_account/edit/', views.edit_profile, name='edit_profile'),
 
     # For file uploads
     path('upload_song/', views.upload_song, name="upload_song"),
