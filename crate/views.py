@@ -24,9 +24,9 @@ from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 
 
-from crate.models import Song, Playlist, read_audio_metadata
+from crate.models import Song, Playlist, UserProfile, read_audio_metadata
 from crate import itunes
-from .forms import SongForm, EditSongForm
+from .forms import SongForm, EditSongForm, EditProfileForm
 from .forms import EmailUserCreationForm as UserCreationForm
 
 # ============ VIEWS ==============
@@ -198,6 +198,7 @@ def remove_song_from_playlist(request, playlist_id, song_id):
 ''' Renders the user's account page. Handles user password change '''
 @login_required
 def my_account(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
     form = None
     #If the user submits the form
     if request.method == 'POST':
@@ -216,7 +217,29 @@ def my_account(request):
         #Display empty form
         form = PasswordChangeForm(request.user)
     # renders template and passes the form
-    return render(request, 'crate/my_account.html', {'form': form})
+    return render(request, 'crate/my_account.html', {
+        'form': form,
+        'profile': profile,
+    })
+
+
+@login_required
+def edit_profile(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if request.method == 'POST':
+        form = EditProfileForm(
+            request.POST, request.FILES, instance=profile, user=request.user
+        )
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated.')
+            return redirect('my_account')
+    else:
+        form = EditProfileForm(instance=profile, user=request.user)
+    return render(request, 'crate/edit_profile.html', {
+        'form': form,
+        'profile': profile,
+    })
 
 ''' Renders the recommendations page. Placeholder — no data wired up yet. '''
 @login_required
