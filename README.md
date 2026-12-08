@@ -32,6 +32,8 @@ Crate is an online personal audio storage platform where you can store (copyrigh
 - Sprint 3: Claude - Helped me pick an API and refactor the search feature to query it.
 - Sprint 3: Claude - Helped with all tests regarding the Search feature and API
 
+- Sprint 4: Claude - Helped with AI implementation (all parts), and tests
+
 ## Dev Guide To Run The App
 
 - Make sure you are in the team-7 Directory

@@ -182,11 +182,12 @@ SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
 # Tests do not run collectstatic; use a plain static storage backend for them.
 TEST_RUNNER = "crateproject.test_runner.StaticFilesTestRunner"
 
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "www.crate-music.app"]
-CSRF_TRUSTED_ORIGINS = ["https://www.crate-music.app"]
+# Enforce stricter security only when actually running on Heroku
+# Heroku sets DYNO on every dyno; it's never set locally or in CI
 
-# Enforce stricter security on prod
-if not DEBUG and not RUNNING_TESTS:
+IS_PRODUCTION = "DYNO" in os.environ
+
+if IS_PRODUCTION and not DEBUG:
     SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") # Heroku sets this
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True

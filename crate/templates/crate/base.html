@@ -31,7 +31,7 @@
             <li><a href="{% url 'playlists' %}" class="nav-link px-3 text-white"><i class="fa-solid fa-shuffle"></i>Playlists</a></li>
             <li><a href="{% url 'my_account' %}" class="nav-link px-3 text-white"><i class="fa-solid fa-circle-user"></i>My Account</a></li>
             <li><a href="{% url 'song_list' %}" class="nav-link px-3 text-white"><i class="fa-solid fa-music"></i>My Songs</a></li> 
-            <li><a href="{% url 'recommendations' %}" class="nav-link px-3 text-white"><i class="fa-solid fa-star"></i>Recommendations</a></li> 
+            <li><a href="{% url 'recommendations' %}" id="nav-recommendations" class="nav-link px-3 text-white"><i class="fa-solid fa-star"></i>Recommendations</a></li> 
             {% else %}
             <li><a href="/" class="nav-link px-3 text-white">About Crate</a></li> 
             {% endif %}
@@ -770,6 +770,42 @@
             if (!event.state || !event.state.crate) { return; }   // e.g. only the #fragment changed
             load(location.href, { method: 'GET' }, 'pop', event.state.scroll);
         });
+    })();
+
+    // Point the "Recommendations" tab at the currently playing SEARCHED song.
+    // Web songs are queued with an empty id; uploaded songs have a numeric id
+    // and are intentionally excluded (tab stays bare -> "No song is playing").
+    (function () {
+        'use strict';
+        var bar = document.getElementById('player-bar');
+        var link = document.getElementById('nav-recommendations');
+        if (!bar || !link) { return; }
+        var STORAGE_KEY = 'crate-queue-' + bar.dataset.userId;
+        var baseHref = link.getAttribute('href');
+
+        function currentSong() {
+            try {
+                var saved = JSON.parse(localStorage.getItem(STORAGE_KEY));
+                if (!saved || !Array.isArray(saved.items)) { return null; }
+                var i = Number(saved.index);
+                if (!isFinite(i) || i < 0 || i >= saved.items.length) { return null; }
+                return saved.items[i];
+            } catch (e) {return null; }
+        }
+
+        function refresh() {
+            var song = currentSong();
+            if (song && song.title && !song.id) {
+                link.setAttribute('href', baseHref + '?title=' + encodeURIComponent(song.title) +
+                    '&artist=' + encodeURIComponent(song.artist || ''));
+            } else {
+                link.setAttribute('href', baseHref);
+            }
+        }
+
+        refresh();
+        link.addEventListener('click', refresh);
+        document.addEventListener('crate:navigated', refresh);
     })();
     </script>
     {% endif %}
