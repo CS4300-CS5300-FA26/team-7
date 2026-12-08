@@ -24,9 +24,6 @@
         <h2 class="h5 mb-1">{{ seed_title }}</h2>
         <p class="text-muted mb-2">{{ seed_artist }}</p>
         <div class="d-flex flex-wrap align-items-center gap-2">
-            <audio id="now-playing" controls autoplay preload="none"
-                src="{{ seed_audio_url }}"
-                title="Royalty-free music for {{ seed_title }}"></audio>
             {% if seed_artist %}
             <a class="btn btn-sm btn-outline-primary"
                 href="{% url 'artist_detail' %}?name={{ seed_artist|urlencode }}"
@@ -34,6 +31,13 @@
                 <i class="fa-solid fa-user"></i> Visit Artist
             </a>
             {% endif %}
+        </div>
+        {# Hidden trigger that hands this song to the global player #}
+        {# The script at the bottom "clicks" it on load, but only #}
+        {# this song isn't already playing #}
+        <div id="rec-seed" data-song data-song-id="" data-title="{{ seed_title }}"
+        data-artsit="{{ seed_artist }}" data-url="{{ seed_audio_url }}" hidden>
+        <button type="button" data-queue-action="play" tabindex="-1" aria-hidden="true"></button>
         </div>
     </div>
 
@@ -126,6 +130,40 @@
         }
         songsBtn.addEventListener('click', function () {show(true); });
         artistsBtn.addEventListener('click', function () {show(false); });
+    })();
+
+    // =====================================================================
+    // Play the seed song through the global player if it
+    // isn't already the current song. This covers arriving via the info button
+    // and selecting a recommended song (which loads a fresh seed). When you
+    // arrive via the Recommendations tab, the seed is already playing, so we
+    // leave it alone and avoid restarting it.
+    (function() {
+        function playSeed() {
+            var bar = document.getElementById('player-bar');
+            var seed = document.getElementById('rec-seed');
+            if (!bar || !seed) { return; }
+            var title = seed.dataset.title || '';
+            var artist = seed.dataset.artist || '';
+            var already = false;
+            try {
+                var saved = JSON.pars(localStorage.getItem('crate-queue-' + bar.dataset.userId));
+                if (saved && Array.isArray(saved.items)) {
+                    var i = Number(saved.index);
+                    var cur = (isFinite(i) && i >= 0 && i < saved.items.length) ? saved.items[i] : null;
+                    already = !!(cur && cur.title === title && (cur.artist || '') === artist);
+                }
+            } catch (e) { /* ignore */}
+            if (!already) {
+                var btn = seed.querySelector('[data-queue-action="play"]');
+                if (btn) {btn.click(); }    // the global player's handler takes it from here
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', playSeed);
+        } else {
+            playSeed(); // in-page (pjax) navigation: the player is already initialized
+        }
     })();
 </script>
 {% endblock %}

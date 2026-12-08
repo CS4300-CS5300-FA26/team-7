@@ -159,8 +159,14 @@
                 <td>{{ r.album }}</td>
                 <td>{{ r.length }}</td>
                 <td>
-                    <audio controls preload="none" src="{{ r.audio_url }}"
-                        title="Royalty-free sample for {{ r.title }}"></audio>
+                    <div data-song data-song-id="" data-title="{{ r.title }}" data-artist="{{ r.artist }}" data-url="{{ r.audio_url }}">
+                        <button type="button" class="btn btn-sm btn-primary" data-queue-action="play" title="Play {{ r.title }}">
+                            <i class="fa-solid fa-play"></i> Play
+                        </button>
+                        <button type="button" class="btn btn-sm btn-outline-secondary" data-queue-action="add" title="Add {{ r.title }} to the queue">
+                            <i class="fa-solid fa-list"></i> Queue
+                        </button>
+                    </div>
                 </td>
                 <td>
                     <a class="btn btn-sm btn-outline-primary"
