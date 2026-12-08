@@ -36,7 +36,7 @@
         {# The script at the bottom "clicks" it on load, but only #}
         {# this song isn't already playing #}
         <div id="rec-seed" data-song data-song-id="" data-title="{{ seed_title }}"
-        data-artsit="{{ seed_artist }}" data-url="{{ seed_audio_url }}" hidden>
+        data-artist="{{ seed_artist }}" data-url="{{ seed_audio_url }}" hidden>
         <button type="button" data-queue-action="play" tabindex="-1" aria-hidden="true"></button>
         </div>
     </div>
@@ -105,13 +105,6 @@
 </div>
 
 <script>
-    // Nudge the seed song to start playing. Browsers may still block autoplay
-    // until the user interacts; the controls are there as a fallback.
-    (function () {
-        var a = document.getElementById('now-playing');
-        if (a) { var p = a.play(); if (p) { p.catch(function () {}); } }
-    })();
-
     // Toggle Button script
     // It shows one panel at a time and highlights the active button.
     (function () {
@@ -147,7 +140,7 @@
             var artist = seed.dataset.artist || '';
             var already = false;
             try {
-                var saved = JSON.pars(localStorage.getItem('crate-queue-' + bar.dataset.userId));
+                var saved = JSON.parse(localStorage.getItem('crate-queue-' + bar.dataset.userId));
                 if (saved && Array.isArray(saved.items)) {
                     var i = Number(saved.index);
                     var cur = (isFinite(i) && i >= 0 && i < saved.items.length) ? saved.items[i] : null;
