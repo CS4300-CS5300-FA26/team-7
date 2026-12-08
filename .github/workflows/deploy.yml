@@ -26,6 +26,7 @@ jobs:
     - name: Run tests
       env:
         CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
         GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
 
       run: python manage.py test

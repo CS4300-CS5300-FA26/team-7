@@ -32,8 +32,6 @@
             <li><a href="{% url 'my_account' %}" class="nav-link px-3 text-white"><i class="fa-solid fa-circle-user"></i>My Account</a></li>
             <li><a href="{% url 'song_list' %}" class="nav-link px-3 text-white"><i class="fa-solid fa-music"></i>My Songs</a></li> 
             <li><a href="{% url 'recommendations' %}" id="nav-recommendations" class="nav-link px-3 text-white"><i class="fa-solid fa-star"></i>Recommendations</a></li> 
-            {% else %}
-            <li><a href="/" class="nav-link px-3 text-white">About Crate</a></li> 
             {% endif %}
           </ul> 
           
