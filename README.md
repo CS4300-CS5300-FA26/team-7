@@ -32,6 +32,8 @@ Crate is an online personal audio storage platform where you can store (copyrigh
 - Sprint 3: Claude - Helped me pick an API and refactor the search feature to query it.
 - Sprint 3: Claude - Helped with all tests regarding the Search feature and API
 
+- Sprint 4: Claude - Helped with AI implementation (all parts), and tests
+
 ## Dev Guide To Run The App
 
 - Make sure you are in the team-7 Directory
@@ -59,3 +61,15 @@ previously saved to local `media/covers/`. If those files still exist,
 re-upload them through Edit Song after deployment. If they were lost on
 Heroku's ephemeral filesystem, obtain the originals and re-upload.
 Changing the storage backend alone does not transfer existing images.
+
+
+### Static assets and production
+
+The UI uses `crate/static/crate/css/modern.css`. WhiteNoise serves collected
+static files in production, so run `python manage.py collectstatic --noinput`
+during the build (Heroku Python buildpacks normally do this automatically).
+Do not set `DJANGO_DEBUG=True` to work around missing assets.
+
+Static storage uses `CompressedStaticFilesStorage` so a missing or stale
+manifest cannot cause page rendering to fail. The test runner switches to
+Django's plain staticfiles storage during tests.

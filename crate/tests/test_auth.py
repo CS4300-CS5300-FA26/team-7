@@ -17,7 +17,7 @@ User = get_user_model()
  
 class LoginTests(TestCase):
     def setUp(self):
-        self.user = User.objects.create_user("alice", password=STRONG_PASSWORD)
+        self.user = User.objects.create_user("alice", password=STRONG_PASSWORD, email="email@test.com")
         self.url = reverse("login")
  
     def test_get_renders_login_template(self):
@@ -31,7 +31,7 @@ class LoginTests(TestCase):
  
     def test_valid_login_redirects_home_and_sets_session(self):
         response = self.client.post(
-            self.url, {"username": "alice", "password": STRONG_PASSWORD}
+            self.url, {"username": "alice", "password": STRONG_PASSWORD, "email": "email@test.com" }
         )
         self.assertRedirects(response, reverse("home"))
         self.assertEqual(int(self.client.session[SESSION_KEY]), self.user.pk)
@@ -96,7 +96,7 @@ class LogoutTests(TestCase):
     def test_logged_out_user_sees_anonymous_home(self):
         self.client.post(reverse("logout"))
         response = self.client.get(reverse("home"))
-        self.assertContains(response, "You are not logged in.")
+        self.assertContains(response, "Get started")
 
 
 
@@ -108,7 +108,7 @@ class AuthFlowIntegrationTests(TestCase):
         # Sign up (auto-login)
         self.client.post(
             reverse("signup"),
-            {"username": "flow", "password1": STRONG_PASSWORD, "password2": STRONG_PASSWORD},
+            {"username": "flow", "password1": STRONG_PASSWORD, "email": "email@test.com", "password2": STRONG_PASSWORD},
         )
         self.assertEqual(self.client.get(reverse("song_list")).status_code, 200)
  
@@ -128,6 +128,7 @@ class SignupViewTests(TestCase):
     def valid_data(self, **overrides):
         data = {
             "username": "newuser",
+            "email": "email@test.com",
             "password1": STRONG_PASSWORD,
             "password2": STRONG_PASSWORD,
         }

@@ -11,8 +11,7 @@ https://docs.djangoproject.com/en/6.1/ref/settings/
 """
 
 from pathlib import Path
-import os
-import dj_database_url
+import os, sys, dj_database_url
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
@@ -26,7 +25,9 @@ SECRET_KEY = os.environ.get("DJANGO_SECRET_KEY",
                             "django-insecure-e7pnque^&mqnuzw@cj^6d7=_#)!&*43lun!g(6ewc4l+jfq261")
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "") == "True"
+DEBUG = os.environ.get("DJANGO_DEBUG", "").strip().lower() in ("true", "1", "yes")
+
+RUNNING_TESTS = len(sys.argv) > 1 and sys.argv[1] in ("test", "behave")
 
 ALLOWED_HOSTS = [".herokuapp.com", "www.crate-music.app", 
                  "crate-music.app", "localhost", "127.0.0.1"]
@@ -129,18 +130,9 @@ STATIC_URL = 'static/'
 STATIC_ROOT = BASE_DIR / 'staticfiles'
 STORAGES = {
     "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedManifestStaticFilesStorage"},
+    "staticfiles": {"BACKEND": "whitenoise.storage.CompressedStaticFilesStorage"},
 }
 
-
-# Email
-# https://docs.djangoproject.com/en/6.1/topics/email/#topic-email-configuration
-
-MAILERS = {
-    'default': {
-        'BACKEND': 'django.core.mail.backends.console.EmailBackend',
-    },
-}
 
 
 LOGIN_URL = 'login'  # Maps to the name='login' path in your URLs
@@ -183,5 +175,22 @@ else:
     MAILERS = {"default": {"BACKEND": "django.core.mail.backends.console.EmailBackend"}}
 
 DEFAULT_FROM_EMAIL = "noreply.crate@gmail.com"
-ALLOWED_HOSTS = ["localhost", "127.0.0.1", "www.crate-music.app"]
-CSRF_TRUSTED_ORIGINS = ["https://www.crate-music.app"]
+# Reset links expire after 1 hour
+PASSWORD_RESET_TIMEOUT = 3600
+# Makes the emailed links use https on Heroku
+SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")
+# Tests do not run collectstatic; use a plain static storage backend for them.
+TEST_RUNNER = "crateproject.test_runner.StaticFilesTestRunner"
+
+# Enforce stricter security only when actually running on Heroku
+# Heroku sets DYNO on every dyno; it's never set locally or in CI
+
+IS_PRODUCTION = "DYNO" in os.environ
+
+if IS_PRODUCTION and not DEBUG:
+    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https") # Heroku sets this
+    SECURE_SSL_REDIRECT = True
+    SESSION_COOKIE_SECURE = True
+    CSRF_COOKIE_SECURE = True
+    SECURE_HSTS_SECONDS = 31536000
+    SECURE_HSTS_INCLUDE_SUBDOMAINS = True

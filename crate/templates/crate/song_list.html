@@ -9,7 +9,7 @@
 {% block content %}
 
     <!-- container for the song list -->
-	<div class="container mt-5">
+	<div class="container mt-5 crate-page">
 		<h1>Songs</h1>
 
 		<!-- Filter toggle icon: shows/hides the filter panel -->
@@ -56,7 +56,7 @@
         <!-- If song entities exist in the database -->
 		{% if songs %}	
 			<!-- Table view of songs -->
-			<table class="table table-striped">
+			<table class="table table-hover crate-table align-middle">
 				<!-- displays column titles for the table -->
 				<thead>
 					<tr>
@@ -125,7 +125,7 @@
 							<td><a class="btn btn-sm btn-outline-secondary mb-2" href="{% url 'edit_song' song.id %}"><i class="fa-regular fa-pen-to-square"></i> Edit</a></td>
 							<td>
                                 
-            					<form action="{% url 'song_delete' song.id %}" method="POST" onsubmit="return confirm('Are you sure you want to delete &quot;{{ song.title }}&quot;?');">
+            					<form action="{% url 'song_delete' song.id %}" method="POST" class="js-confirm-delete" data-title="{{ song.title }}">
 									{% csrf_token %}
 					                <button type="submit" class="btn btn-danger"><i class="fa-solid fa-trash-can"></i>Delete</button>
 
@@ -145,6 +145,13 @@
 			{% endif %}
 		{% endif %}
 		<a class="btn btn-primary" href="{% url 'upload_song' %}"><i class="fa-solid fa-upload"></i>Upload Songs</a>
-
+		<script>
+			document.addEventListener('submit', e => {
+				const f = e.target.closest('.js-confirm-delete');
+				if (f && !confirm(`Are you sure you want to delete "${f.dataset.title}"?`)) {
+					e.preventDefault();
+				}
+			});
+		</script>
 	</div>
 {% endblock %}

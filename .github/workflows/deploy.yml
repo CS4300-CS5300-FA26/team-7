@@ -13,7 +13,7 @@ jobs:
     - uses: actions/checkout@v7
 
     - name: Set up Python
-      uses: actions/setup-python@v5
+      uses: actions/setup-python@v7
       with:
         python-version: "3.12"
         cache: pip
@@ -26,15 +26,25 @@ jobs:
     - name: Run tests
       env:
         CLOUDINARY_URL: ${{ secrets.CLOUDINARY_URL }}
+        OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+        GMAIL_APP_PASSWORD: ${{ secrets.GMAIL_APP_PASSWORD }}
+
       run: python manage.py test
   deploy:
     needs: [test]
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v7
-
-      - uses: akhileshns/heroku-deploy@v3.15.15
         with:
-          heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
-          heroku_app_name: "crate-app"
-          heroku_email: dzarkov2@uccs.edu
+          fetch-depth: 0   # Heroku rejects pushes from a shallow clone
+
+      # Push straight to Heroku's git remote. akhileshns/heroku-deploy@v4
+      # pushed to "refs/head/main" (missing the "s"), so Heroku answered
+      # "Pushed to branch other than [main, master], skipping build" and
+      # the step still passed. A plain git push fails the job if the
+      # Heroku build or release fails.
+      - name: Deploy to Heroku
+        env:
+          HEROKU_API_KEY: ${{ secrets.HEROKU_API_KEY }}
+        run: |
+          git push --force "https://heroku:${HEROKU_API_KEY}@git.heroku.com/crate-app.git" HEAD:refs/heads/main

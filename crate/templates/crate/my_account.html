@@ -7,13 +7,27 @@
  <!--Block content is where all the data will be displayed in base.html-->
 {% block content %}
     <!--Bootstrap container-->
-	<div class="container mt-5">
+	<div class="container mt-5 crate-page">
         <h1>My Account</h1>
 
         <!--When the user submits the form, the success message is printed-->
         {% for message in messages %}
             <div class="alert alert-success">{{ message }}</div>
         {% endfor %}
+
+        <section class="mt-4" aria-labelledby="profile-details-heading">
+            <h2 id="profile-details-heading">Profile Details</h2>
+            {% if profile.image %}
+                <img src="{{ profile.image.url }}" alt="Profile image"
+                     class="rounded-circle mb-3" width="120" height="120"
+                     style="object-fit: cover;">
+            {% endif %}
+            <p><strong>Display name:</strong>
+                {{ profile.display_name|default:user.username }}</p>
+            <p><strong>Email:</strong> {{ user.email|default:"Not provided" }}</p>
+            <p><strong>Username:</strong> {{ user.username }}</p>
+            <a href="{% url 'edit_profile' %}" class="btn btn-primary">Edit Profile</a>
+        </section>
 
         <!--Enter if a form has been passed-->
         {% if form %}
@@ -42,5 +56,47 @@
             <!--query parameter on a GET request and creates an empty form-->
             <a href="{% url 'my_account' %}?change_password=1" class="btn btn-primary mt-3">Change Password</a>
         {% endif %}
+        <!--Delete Account-->
+        <hr class="my-5">
+
+        <section aria-labelledby="delete-account-heading">
+            <h2 id="delete-account-heading">Delete Account</h2>
+            <p>
+                Deleting your account is permanent. Your account, songs, and playlists
+                will be removed.
+            </p>
+
+            <details {% if delete_form.errors %}open{% endif %}>
+                <summary class="btn btn-danger">Delete Account</summary>
+
+                <form method="post" action="{% url 'delete_account' %}" class="mt-3">
+                    {% csrf_token %}
+
+                    {% for field in delete_form %}
+                        {% if field.name == "confirm" %}
+                            <div class="form-check mb-3">
+                                {{ field }}
+                                <label class="form-check-label" for="{{ field.id_for_label }}">
+                                    {{ field.label }}
+                                </label>
+                            </div>
+                        {% else %}
+                            <div class="mb-3">
+                                {{ field.label_tag }}
+                                {{ field }}
+                            </div>
+                        {% endif %}
+
+                        {% for error in field.errors %}
+                            <div class="text-danger">{{ error }}</div>
+                        {% endfor %}
+                    {% endfor %}
+
+                    <button type="submit" class="btn btn-danger">
+                        Permanently Delete My Account
+                    </button>
+                </form>
+            </details>
+        </section>
     </div>
 {% endblock %}

@@ -21,6 +21,8 @@ from django.conf.urls.static import static
 
 # allows us to take our views and create a url to that page
 from crate import views
+#for password reset
+from django.contrib.auth import views as auth_views
 
 
 urlpatterns = [
@@ -32,6 +34,7 @@ urlpatterns = [
     path('search/', views.search, name='search'),
 
     path('recommendations/', views.recommendations, name='recommendations'),
+    path('artist/', views.artist_detail, name='artist_detail'),
     
     path('playlists/', views.playlists, name='playlists'),
     path('playlists/create/', views.create_playlist, name='create_playlist'),
@@ -64,11 +67,10 @@ urlpatterns = [
         name='remove_song_from_playlist',
     ),
  
-    #For user authentication
-    path('accounts/', include('django.contrib.auth.urls')),
     # Custom signup URL
     path('accounts/signup/', views.signup_view, name='signup'),
     path('my_account/', views.my_account, name='my_account'),
+    path('my_account/edit/', views.edit_profile, name='edit_profile'),
 
     # For file uploads
     path('upload_song/', views.upload_song, name="upload_song"),
@@ -83,8 +85,33 @@ urlpatterns = [
     #forgot password
     #######################################
 
-    path("forgot-password/", views.forgot_password, name="forgot_password"),
-    path("verify-code/", views.verify_code, name="verify_code")
+    #Page where user enters their email
+    #Shows template for entering password, and structure for sent email
+    path("accounts/password_reset/", auth_views.PasswordResetView.as_view(
+    template_name="password_reset/password_reset_form.html",
+    email_template_name="password_reset/password_reset_email.html",
+    ), name="password_reset"),
+
+    #Page that shows after the user has submitted the password reset form (tells user to check their email)
+    path("accounts/password_reset/done/", auth_views.PasswordResetDoneView.as_view(
+    template_name="password_reset/password_reset_done.html",
+    ), name="password_reset_done"),
+
+    #Page that the emailed link takes the user to, where they can enter a new password
+    path("accounts/reset/<uidb64>/<token>/", auth_views.PasswordResetConfirmView.as_view(
+    template_name="password_reset/password_reset_confirm.html",
+    ), name="password_reset_confirm"),
+
+    #Confirmation page that the password has been reset successfully
+    path("accounts/reset/done/", auth_views.PasswordResetCompleteView.as_view(
+    template_name="password_reset/password_reset_complete.html",
+    ), name="password_reset_complete"),
+
+    #For user authentication
+    path('accounts/', include('django.contrib.auth.urls')),
+
+    #For delete account
+    path("my_account/delete/", views.delete_account, name="delete_account"),
 ]
 
 #serve media files statically during local development

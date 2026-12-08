@@ -3,9 +3,160 @@
 
 {% block title %}Recommendations - Crate{% endblock %}
 
-<!-- lists songs using bootstrap table -->
 {% block content %}
-	<div class="container mt-5">
-        <h1>Recommendations</h1>
+<div class="container mt-5 crate-page">
+    <h1>Recommendations</h1>
+
+    {% if no_song %}
+    {# Scenario 3: no song is playing #}
+    <div class="crate-feature mt-4 text-center">
+        <p class="fs-5 mb-2"><i class="fa-solid fa-circle-info text-primary"></i> No song is playing.</p>
+        <p class="text-muted mb-3">Select a song to play to get recommendations.</p>
+        <a href="{% url 'search' %}" class="btn btn-primary">
+            <i class="fa-solid fa-magnifying-glass"></i> Find a Song
+        </a>
     </div>
+
+    {% else %}
+    {# The currently playing song these recommendations are based on #}
+    <div class="crate-feature mt-4 mb-4">
+        <p class="text-muted small mb-1">Based on what's playing</p>
+        <h2 class="h5 mb-1">{{ seed_title }}</h2>
+        <p class="text-muted mb-2">{{ seed_artist }}</p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
+            {% if seed_artist %}
+            <a class="btn btn-sm btn-outline-primary"
+                href="{% url 'artist_detail' %}?name={{ seed_artist|urlencode }}"
+                title="Visit {{ seed_artist }}">
+                <i class="fa-solid fa-user"></i> Visit Artist
+            </a>
+            {% endif %}
+        </div>
+        {# Hidden trigger that hands this song to the global player #}
+        {# The script at the bottom "clicks" it on load, but only #}
+        {# this song isn't already playing #}
+        <div id="rec-seed" data-song data-song-id="" data-title="{{ seed_title }}"
+        data-artist="{{ seed_artist }}" data-url="{{ seed_audio_url }}" hidden>
+        <button type="button" data-queue-action="play" tabindex="-1" aria-hidden="true"></button>
+        </div>
+    </div>
+
+    {% if rec_error %}
+    <p class="text-muted">Couldn't load recommendations right now. Try again in a moment.</p>
+
+    {% else %}
+    <div class="btn-group mt-2 mb-3" role="group" aria-label="Recommendation type">
+        <button type="button" class="btn btn-outline-primary active" id="rec-toggle-songs" aria-pressed="true">Songs</button>
+        <button type="button" class="btn btn-outline-primary" id="rec-toggle-artists" aria-pressed="false">Artists</button>
+    </div>
+    {# --- Similar Songs --- #}
+    <div id="rec-songs-panel">
+        {% if rec_songs %}
+        <table class="table table-hover crate-table align-middle">
+            <thead>
+                <tr>
+                    <th>Title</th>
+                    <th>Artist</th>
+                    <th>Play &amp; refresh</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for song in rec_songs %}
+                <tr>
+                    <td>{{ song.title }}</td>
+                    <td>{{ song.artist }}</td>
+                    <td>
+                        <a class="btn btn-sm btn-primary"
+                            href="{% url 'recommendations' %}?title={{ song.title|urlencode }}&artist={{ song.artist|urlencode }}"
+                            title="Play {{ song.title }} and refresh recommendations">
+                            <i class="fa-solid fa-play"></i> Play
+                        </a>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <p class="text-muted">No similar songs found.</p>
+        {% endif %}
+    </div>
+
+    {# --- Similar Artists --- #}
+    <div id="rec-artists-panel" hidden>
+        {% if rec_artists %}
+        <ul class="list-group">
+            {% for name in rec_artists %}
+            <li class="list-group-item d-flex justify-content-between align-items-center">
+                <span>{{ name }}</span>
+                <a class="btn btn-sm btn-outline-primary"
+                    href="{% url 'artist_detail' %}?name={{ name|urlencode }}">
+                    View Artist <i class="fa-solid fa-arrow-right"></i>
+                </a>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p class="text-muted">No similar artists found.</p>
+        {% endif %}
+    </div>
+
+    {% endif %}{# rec_error #}
+    {% endif %}{# no_song #}
+</div>
+
+<script>
+    // Toggle Button script
+    // It shows one panel at a time and highlights the active button.
+    (function () {
+        var songsBtn = document.getElementById('rec-toggle-songs');
+        var artistsBtn = document.getElementById('rec-toggle-artists');
+        var songsPanel = document.getElementById('rec-songs-panel');
+        var artistsPanel = document.getElementById('rec-artists-panel');
+        if (!songsBtn || ! artistsBtn || !songsPanel || !artistsPanel) {return; }
+        function show(songs) {
+            songsPanel.hidden = !songs;
+            artistsPanel.hidden = songs;
+            songsBtn.classList.toggle('active', songs);
+            artistsBtn.classList.toggle('active', !songs);
+            songsBtn.setAttribute('aria-pressed', songs ? 'true' : 'false');
+            artistsBtn.setAttribute('aria-pressed', !songs ? 'true' : 'false');
+        }
+        songsBtn.addEventListener('click', function () {show(true); });
+        artistsBtn.addEventListener('click', function () {show(false); });
+    })();
+
+    // =====================================================================
+    // Play the seed song through the global player if it
+    // isn't already the current song. This covers arriving via the info button
+    // and selecting a recommended song (which loads a fresh seed). When you
+    // arrive via the Recommendations tab, the seed is already playing, so we
+    // leave it alone and avoid restarting it.
+    (function() {
+        function playSeed() {
+            var bar = document.getElementById('player-bar');
+            var seed = document.getElementById('rec-seed');
+            if (!bar || !seed) { return; }
+            var title = seed.dataset.title || '';
+            var artist = seed.dataset.artist || '';
+            var already = false;
+            try {
+                var saved = JSON.parse(localStorage.getItem('crate-queue-' + bar.dataset.userId));
+                if (saved && Array.isArray(saved.items)) {
+                    var i = Number(saved.index);
+                    var cur = (isFinite(i) && i >= 0 && i < saved.items.length) ? saved.items[i] : null;
+                    already = !!(cur && cur.title === title && (cur.artist || '') === artist);
+                }
+            } catch (e) { /* ignore */}
+            if (!already) {
+                var btn = seed.querySelector('[data-queue-action="play"]');
+                if (btn) {btn.click(); }    // the global player's handler takes it from here
+            }
+        }
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', playSeed);
+        } else {
+            playSeed(); // in-page (pjax) navigation: the player is already initialized
+        }
+    })();
+</script>
 {% endblock %}

@@ -20,12 +20,17 @@ from django.db.models.functions import Lower, Coalesce
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash, login, get_user_model
 from django.contrib.auth.decorators import login_required
-from django.contrib.auth.forms import PasswordChangeForm, UserCreationForm
+from django.contrib.auth.forms import PasswordChangeForm
+from django.core.paginator import Paginator
+from django.contrib.auth import logout
+from .forms import DeleteAccountForm
 
 
-from crate.models import Song, Playlist, read_audio_metadata
-from crate import musicbrainz
-from .forms import SongForm, EditSongForm, ForgotPasswordForm, VerifyCodeForm
+from crate.models import Song, Playlist, UserProfile, read_audio_metadata
+from crate import itunes
+from crate import recommendations as rec_client
+from .forms import SongForm, EditSongForm, EditProfileForm
+from .forms import EmailUserCreationForm as UserCreationForm
 
 # ============ VIEWS ==============
 
@@ -196,6 +201,7 @@ def remove_song_from_playlist(request, playlist_id, song_id):
 ''' Renders the user's account page. Handles user password change '''
 @login_required
 def my_account(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
     form = None
     #If the user submits the form
     if request.method == 'POST':
@@ -214,12 +220,80 @@ def my_account(request):
         #Display empty form
         form = PasswordChangeForm(request.user)
     # renders template and passes the form
-    return render(request, 'crate/my_account.html', {'form': form})
+    return render(request, "crate/my_account.html", {
+    "form": form,
+    "delete_form": DeleteAccountForm(user=request.user),
+    "profile": profile,
+})
 
-''' Renders the recommendations page. Placeholder — no data wired up yet. '''
+@login_required
+def edit_profile(request):
+    profile, _ = UserProfile.objects.get_or_create(user=request.user)
+    if request.method == 'POST':
+        form = EditProfileForm(
+            request.POST, request.FILES, instance=profile, user=request.user
+        )
+        if form.is_valid():
+            form.save()
+            messages.success(request, 'Your profile has been updated.')
+            return redirect('my_account')
+    else:
+        form = EditProfileForm(instance=profile, user=request.user)
+    return render(request, 'crate/edit_profile.html', {
+        'form': form,
+        'profile': profile,
+    })
+'''
+Songs and artists similar to the currently playing song.
+
+The currently playing song is passed statelessly as ?title=&artist= (set by the
+info button on web results). With no song, we show a prompt instead of calling
+the API (Scenario 3). Recommendations are only offered for songs with real
+metadata — uploaded songs are gated out via Song.can_recommend, and the info
+button that reaches this view only appears on web/search results.
+'''
 @login_required
 def recommendations(request):
-    return render(request, 'crate/recommendations.html')
+    title = request.GET.get('title', '').strip()
+    artist = request.GET.get('artist', '').strip()
+
+    # Scenario 3: nothing playing -> ask the user to pick a song
+    if not title:
+        return render(request, 'crate/recommendations.html', {'no_song': True})
+
+    context = {
+        'no_song': False,
+        'seed_title': title,
+        'seed_artist': artist,
+        'seed_audio_url': ROYALTY_FREE_AUDIO_URL,
+        'rec_songs': [],
+        'rec_artists': [],
+        'rec_error': False,
+    }
+    try: 
+        data = rec_client.get_recommendations(title, artist)
+        context['rec_songs'] = data['songs']
+        context['rec_artists'] = data['artists']
+    except (requests.RequestException, ValueError):
+        # network error, missing API key, or unparseable response
+        context['rec_error'] = True
+
+    return render(request, 'crate/recommendations.html', context)
+
+'''
+Artist page for a recommended artist: their songs and albums, from iTunes.
+Reached from the recommendations page via ?name=<artist>.
+'''
+@login_required
+def artist_detail(request):
+    name = request.GET.get('name', '').strip()
+    context = {'name': name, 'artist': None, 'lookup_error': False}
+    if name:
+        try:
+            context['artist'] = itunes.lookup_artist(name)
+        except requests.RequestException:
+            context['lookup_error'] = True
+    return render(request, 'crate/artist_detail.html', context)
 
 '''Upload a song to crate'''
 @login_required
@@ -320,7 +394,7 @@ def search(request):
     if q:
         owned = {(_normalize(s.title), _normalize(s.artist)) for s in songs}
         try:
-            for result in musicbrainz.search_songs(q):
+            for result in itunes.search_songs(q, limit=200):
                 key = (_normalize(result['title']), _normalize(result['artist']))
                 if key in owned:
                     continue
@@ -330,6 +404,13 @@ def search(request):
         except requests.RequestException:
             web_error = True 
 
+    # Paginate the web results (iTunes caps a query at 200 results).
+    paginator = Paginator(web_results, 10)
+    web_page = paginator.get_page(request.GET.get('page'))
+    page_range = list(paginator.get_elided_page_range(
+        web_page.number, on_each_side=2, on_ends=1
+    ))
+
     return render(request, 'crate/search.html', {
         'songs': songs,
         'q': q,
@@ -337,102 +418,10 @@ def search(request):
         'current_sort': sort,
         'current_dir': direction,
         'web_results': web_results,
+        'web_page': web_page,
+        'page_range': page_range,
         'web_error': web_error,
     })
-
-
-
-#######################################
-#forgot password
-#######################################
-
-
-
-# get model and set logger for the file
-User = get_user_model()
-logger = logging.getLogger(__name__)
-
-# makes code valid for 10 minutes, and gives 5 attempts to type code
-CODE_LIFETIME = 600   # seconds
-MAX_ATTEMPTS = 5
-
-
-# view for the forgot password page (email entry)
-def forgot_password(request):
-    # get the users form submission
-    form = ForgotPasswordForm(request.POST or None)
-    # if the form was submitted and valid
-    if request.method == "POST" and form.is_valid():
-        # get (first) user associated with the email
-        user = User.objects.filter(
-            email__iexact=form.cleaned_data["email"], is_active=True
-        ).first()
-        # if an account was found continue
-        if user:
-            # get rand number from 0 to 999999 (integer value, 6 characters wide, and if shorter pad with 0's)
-            code = f"{secrets.randbelow(10**6):06d}"
-            # store code details
-            request.session["login_code"] = {
-                "user_id": user.pk,
-                "code": code,
-                "expires": time.time() + CODE_LIFETIME,
-                "attempts": 0,
-            }
-
-            # try sending email if fails catches
-            try:
-                send_mail(
-                    "Your Crate login code",
-                    f"Your login code is {code}.\n\n"
-                    "It expires in 10 minutes. If you didn't request this, ignore this email.",
-                    None,  # uses DEFAULT_FROM_EMAIL
-                    [user.email],
-                )
-            except Exception:
-                # Log it, but show the same page so we don't reveal which emails exist
-                logger.exception("Failed to send login code email")
-        # sets flag used in verify_code saying that the form was submitted
-        request.session["code_requested"] = True
-        # go to verification page
-        return redirect("verify_code")
-    # form not valid 
-    return render(request, "crate/forgot_password.html", {"form": form})
-
-# view for the code entry page
-def verify_code(request):
-
-    # redirect user if they didn't enter a email
-    if not request.session.get("code_requested"):
-        return redirect("forgot_password")
-
-    # get the form submission
-    form = VerifyCodeForm(request.POST or None)
-    # continue if the form is valid
-    if request.method == "POST" and form.is_valid():
-        # get the code
-        data = request.session.get("login_code")
-        # if there is a code, within time, an within attempts continue
-        if data and time.time() < data["expires"] and data["attempts"] < MAX_ATTEMPTS:
-            data["attempts"] += 1
-            request.session["login_code"] = data  # re-save so the change persists
-            # compare the codes if matching login as user associated with code
-            if secrets.compare_digest(form.cleaned_data["code"], data["code"]):
-                # get user
-                user = User.objects.get(pk=data["user_id"])
-                #  delete code
-                request.session.pop("login_code", None)
-                # delete flag for user email form submission
-                request.session.pop("code_requested", None)
-                # log user in
-                login(request, user, backend="django.contrib.auth.backends.ModelBackend")
-                # go to home page
-                return redirect(settings.LOGIN_REDIRECT_URL)
-        # if something went wrong with code display error
-        form.add_error("code", "Invalid or expired code.")
-    #display the form (first view or error)
-    return render(request, "crate/verify_code.html", {"form": form})
-
-
 
 #######################################
 # Edit song details
@@ -450,3 +439,28 @@ def edit_song(request, song_id):
     else:
         form = EditSongForm(instance=song)
     return render(request, 'crate/edit_song.html', {'form': form, 'song': song})
+
+#######################################
+# Delete account
+#######################################
+
+@require_POST
+@login_required
+def delete_account(request):
+    form = DeleteAccountForm(request.POST, user=request.user)
+
+    if form.is_valid():
+        user = request.user
+        user.delete()
+        logout(request)
+        return redirect("home")
+
+    return render(
+        request,
+        "crate/my_account.html",
+        {
+            "form": None,
+            "delete_form": form,
+        },
+        status=400,
+    )
