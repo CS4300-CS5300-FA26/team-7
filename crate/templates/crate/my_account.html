@@ -66,7 +66,7 @@
                 will be removed.
             </p>
 
-            <details>
+            <details {% if delete_form.errors %}open{% endif %}>
                 <summary class="btn btn-danger">Delete Account</summary>
 
                 <form method="post" action="{% url 'delete_account' %}" class="mt-3">
