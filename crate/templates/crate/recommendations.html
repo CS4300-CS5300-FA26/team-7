@@ -3,45 +3,57 @@
 
 {% block title %}Recommendations - Crate{% endblock %}
 
-<!-- lists songs using bootstrap table -->
 {% block content %}
-	<div class="container mt-5 crate-page">
-        <h1>Recommendations</h1>
+<div class="container mt-5 crate-page">
+    <h1>Recommendations</h1>
 
-        {% if no_song %}
-        {# Scenario 3: no song is playing #}
-        <div class="crate-feature mt-4 text-center">
-            <p class="fs-5 mb-2"><i class="fa-solid fa-circle-info text-primary"></i> No song is playing.</p>
-            <p class="text-muted mb-3">Select a song to play to get recommendations.</p>
-            <a href="{% url 'search' %}" class="btn btn-primary">
-                <i class="fa-solid fa-magnifying-glass"></i> Find a Song
-            </a>
-        </div>
+    {% if no_song %}
+    {# Scenario 3: no song is playing #}
+    <div class="crate-feature mt-4 text-center">
+        <p class="fs-5 mb-2"><i class="fa-solid fa-circle-info text-primary"></i> No song is playing.</p>
+        <p class="text-muted mb-3">Select a song to play to get recommendations.</p>
+        <a href="{% url 'search' %}" class="btn btn-primary">
+            <i class="fa-solid fa-magnifying-glass"></i> Find a Song
+        </a>
+    </div>
 
-        {% else %}
-        {# The currently playing song these recommendations are based on #}
-        <div class="crate-feature mt-4 mb-4">
-            <p class="text-muted small mb-1">Based on what's playing</p>
-            <h2 class="h5 mb-1">{{ seed_title }}</h2>
-            <p class="text-muted mb-2">{{ seed_artist }}</p>
+    {% else %}
+    {# The currently playing song these recommendations are based on #}
+    <div class="crate-feature mt-4 mb-4">
+        <p class="text-muted small mb-1">Based on what's playing</p>
+        <h2 class="h5 mb-1">{{ seed_title }}</h2>
+        <p class="text-muted mb-2">{{ seed_artist }}</p>
+        <div class="d-flex flex-wrap align-items-center gap-2">
             <audio id="now-playing" controls autoplay preload="none"
                 src="{{ seed_audio_url }}"
                 title="Royalty-free music for {{ seed_title }}"></audio>
+            {% if seed_artist %}
+            <a class="btn btn-sm btn-outline-primary"
+                href="{% url 'artist_detail' %}?name={{ seed_artist|urlencode }}"
+                title="Visit {{ seed_artist }}">
+                <i class="fa-solid fa-user"></i> Visit Artist
+            </a>
+            {% endif %}
         </div>
+    </div>
 
-        {% if rec_error %}
-        <p class="text-muted">Couldn't load recommendations right now. Try again in a moment.</p>
+    {% if rec_error %}
+    <p class="text-muted">Couldn't load recommendations right now. Try again in a moment.</p>
 
-        {% else %}
-        {# --- Similar Songs --- #}
-        <h2 class="h5 mt-4">Similar Songs</h2>
+    {% else %}
+    <div class="btn-group mt-2 mb-3" role="group" aria-label="Recommendation type">
+        <button type="button" class="btn btn-outline-primary active" id="rec-toggle-songs" aria-pressed="true">Songs</button>
+        <button type="button" class="btn btn-outline-primary" id="rec-toggle-artists" aria-pressed="false">Artists</button>
+    </div>
+    {# --- Similar Songs --- #}
+    <div id="rec-songs-panel">
         {% if rec_songs %}
         <table class="table table-hover crate-table align-middle">
             <thead>
                 <tr>
                     <th>Title</th>
                     <th>Artist</th>
-                    <th>Play</th>
+                    <th>Play &amp; refresh</th>
                 </tr>
             </thead>
             <tbody>
@@ -63,9 +75,10 @@
         {% else %}
         <p class="text-muted">No similar songs found.</p>
         {% endif %}
+    </div>
 
-        {# --- Similar artists --- #}
-        <h2 class="h5 mt-4">Similar Artists</h2>
+    {# --- Similar Artists --- #}
+    <div id="rec-artists-panel" hidden>
         {% if rec_artists %}
         <ul class="list-group">
             {% for name in rec_artists %}
@@ -81,17 +94,38 @@
         {% else %}
         <p class="text-muted">No similar artists found.</p>
         {% endif %}
-
-        {% endif %}{# rec_error #}
-        {% endif %}{# no_song #}
     </div>
 
-    <script>
-        // Nudge the seed song to start playing. Browsers may still block autoplay
-        // until the user interacts; the controls are there as a fallback.
-        (function () {
-            var a = document.getElementById('now-playing');
-            if (a) {var p = a.play(); if (p) { p.catch(function () {}); } }
-        })();
-    </script>
+    {% endif %}{# rec_error #}
+    {% endif %}{# no_song #}
+</div>
+
+<script>
+    // Nudge the seed song to start playing. Browsers may still block autoplay
+    // until the user interacts; the controls are there as a fallback.
+    (function () {
+        var a = document.getElementById('now-playing');
+        if (a) { var p = a.play(); if (p) { p.catch(function () {}); } }
+    })();
+
+    // Toggle Button script
+    // It shows one panel at a time and highlights the active button.
+    (function () {
+        var songsBtn = document.getElementById('rec-toggle-songs');
+        var artistsBtn = document.getElementById('rec-toggle-artists');
+        var songsPanel = document.getElementById('rec-songs-panel');
+        var artistsPanel = document.getElementById('rec-artists-panel');
+        if (!songsBtn || ! artistsBtn || !songsPanel || !artistsPanel) {return; }
+        function show(songs) {
+            songsPanel.hidden = !songs;
+            artistsPanel.hidden = songs;
+            songsBtn.classList.toggle('active', songs);
+            artistsBtn.classList.toggle('active', !songs);
+            songsBtn.setAttribute('aria-pressed', songs ? 'true' : 'false');
+            artistsBtn.setAttribute('aria-pressed', !songs ? 'true' : 'false');
+        }
+        songsBtn.addEventListener('click', function () {show(true); });
+        artistsBtn.addEventListener('click', function () {show(false); });
+    })();
+</script>
 {% endblock %}
