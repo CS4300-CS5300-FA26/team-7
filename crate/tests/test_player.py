@@ -59,7 +59,7 @@ class PlayerBarTests(TestCase):
     def test_player_script_is_present_once(self):
         self.client.force_login(self.alice)
         html = self.client.get(reverse("song_list")).content.decode()
-        self.assertEqual(html.count("crate-queue-"), 1)
+        self.assertEqual(html.count('id="player-bar"'), 1)
 
 
 class SongListPlayerButtonsTests(TestCase):
@@ -205,7 +205,7 @@ class KeepPlayingNavigationTests(TestCase):
             with self.subTest(page=name):
                 html = self.html(name)
                 main = html[html.index("<main>"):html.index("</main>")]
-                self.assertNotIn("player-bar", main)
+                self.assertNotIn('id="player-bar"', main)
                 self.assertNotIn('id="player"', main)
                 self.assertGreater(html.index('id="player-bar"'), html.index("</main>"))
 

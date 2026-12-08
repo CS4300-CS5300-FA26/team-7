@@ -69,7 +69,7 @@ class RecommendationsRequestTests(TestCase):
         resp.json.return_value = {"choices": [{"message": {"content": json.dumps(RECS)}}]}
         mock_post.return_value = resp
 
-        data = recommendations.get_reccomenations("Shake It Off", "Taylor Swift")
+        data = recommendations.get_recommendations("Shake It Off", "Taylor Swift")
 
         args, kwargs = mock_post.call_args
         self.assertEqual(args[0], recommendations.API_URL)
@@ -109,7 +109,7 @@ class RecommendationsViewTests(TestCase):
         self.assertGreaterEqual(len(r.context["rec_songs"]), 3)
         self.assertGreaterEqual(len(r.context["rec_artists"]), 3)
         self.assertEqual(r.context["seed_title"], "Shake It Off")
-        self.assertEqual(r.context["seed_artist"], "taylor Swift")
+        self.assertEqual(r.context["seed_artist"], "Taylor Swift")
 
     @patch("crate.views.rec_client.get_recommendations", return_value=RECS)
     def test_seed_song_is_passed_to_the_client(self, mock_rec):
