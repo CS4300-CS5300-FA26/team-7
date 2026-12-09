@@ -30,11 +30,11 @@ ARTIST_RETURN = {
 
 
 def before_scenario(context, scenario):
-    context._cloud_patch = None 
+    context._cloud_patch = None
     if "cloudinary" in scenario.effective_tags:
         context._cloud_patch = patch(
             "cloudinary.uploader.upload",
-            return_value={"public_id": "audio/test"}, 
+            return_value={"public_id": "audio/test"},
         )
         context._cloud_patch.start()
 
@@ -43,22 +43,36 @@ def before_scenario(context, scenario):
         context._mb_patch = patch(
             "crate.views.itunes.search_songs",
             return_value=[
-                {"title": "Creep", "artist": "Radiohead", "album": "Pablo Honey", "length": "3:58", "mbid": "m1"},
-                {"title": "Karma Police", "artist": "Radiohead", "album": "OK Computer", "length": "4:21", "mbid": "m2"},
+                {
+                    "title": "Creep",
+                    "artist": "Radiohead",
+                    "album": "Pablo Honey",
+                    "length": "3:58",
+                    "mbid": "m1",
+                },
+                {
+                    "title": "Karma Police",
+                    "artist": "Radiohead",
+                    "album": "OK Computer",
+                    "length": "4:21",
+                    "mbid": "m2",
+                },
             ],
         )
         context._mb_patch.start()
 
     # @recommendations: stub the AI client and the iTunes artist lookup.
     context._rec_patch = None
-    context._artist_patch = None 
+    context._artist_patch = None
     if "recommendations" in scenario.effective_tags:
         context._rec_patch = patch(
-            "crate.views.rec_client.get_recommendations", return_value=REC_RETURN,
+            "crate.views.rec_client.get_recommendations",
+            return_value=REC_RETURN,
         )
         context._rec_patch.start()
         context._artist_patch = patch(
-            "crate.views.itunes.lookup_artist", return_value=ARTIST_RETURN,
+            "crate.views.itunes.lookup_artist",
+            return_value=ARTIST_RETURN,
         )
         context._artist_patch.start()
 
@@ -70,11 +84,11 @@ def after_scenario(context, scenario):
 
     if getattr(context, "_mb_patch", None) is not None:
         context._mb_patch.stop()
-        context._mb_patch = None 
+        context._mb_patch = None
 
     if getattr(context, "_rec_patch", None) is not None:
         context._rec_patch.stop()
-        context._rec_patch = None 
+        context._rec_patch = None
 
     if getattr(context, "_artist_patch", None) is not None:
         context._artist_patch.stop()

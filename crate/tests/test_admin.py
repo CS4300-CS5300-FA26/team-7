@@ -1,10 +1,11 @@
 from django.contrib.auth import get_user_model
-from django.test import override_settings, TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
- 
+
 from crate.models import Playlist, Song
+
 from .helpers import STRONG_PASSWORD
- 
+
 User = get_user_model()
 
 # ============ ADMIN ==============

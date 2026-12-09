@@ -1,8 +1,11 @@
 # using regular expressions to find the link in the body of the email
 import re
+
 # split url into components retrieving the path.
 from urllib.parse import urlparse
+
 from django.contrib.auth import get_user_model
+
 # get emails from the outbox
 from django.core import mail
 from django.test import TestCase
@@ -87,7 +90,10 @@ class PasswordResetTests(TestCase):
         # submit the form with a new password
         response = self.client.post(
             form_url,
-            {"new_password1": "BrandNewPass-9876!", "new_password2": "BrandNewPass-9876!"},
+            {
+                "new_password1": "BrandNewPass-9876!",
+                "new_password2": "BrandNewPass-9876!",
+            },
         )
 
         # passes if redirected to password reset complete page
@@ -107,7 +113,10 @@ class PasswordResetTests(TestCase):
         # submit the form with mismatched passwords
         response = self.client.post(
             form_url,
-            {"new_password1": "BrandNewPass-9876!", "new_password2": "different-pass-123"},
+            {
+                "new_password1": "BrandNewPass-9876!",
+                "new_password2": "different-pass-123",
+            },
         )
 
         # passes if the form is re-rendered with errors and the response is 200
@@ -127,7 +136,10 @@ class PasswordResetTests(TestCase):
         # submit the form with a new password
         self.client.post(
             form_url,
-            {"new_password1": "BrandNewPass-9876!", "new_password2": "BrandNewPass-9876!"},
+            {
+                "new_password1": "BrandNewPass-9876!",
+                "new_password2": "BrandNewPass-9876!",
+            },
         )
 
         # try to use the same link again

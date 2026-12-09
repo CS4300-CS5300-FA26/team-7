@@ -1,11 +1,10 @@
-from behave import given, when, then 
-
-from django.contrib.auth import get_user_model 
+from behave import given, then, when
+from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.urls import reverse 
+from django.urls import reverse
 
-from crate.models import Song 
-from crate.tests.helpers import make_wav    # reuse the valid-WAV generator
+from crate.models import Song
+from crate.tests.helpers import make_wav  # reuse the valid-WAV generator
 
 User = get_user_model()
 
@@ -14,10 +13,16 @@ User = get_user_model()
 @when('"{username}" uploads a song titled "{title}" with an audio file')
 def upload_song(context, username, title):
     audio = SimpleUploadedFile("track.wav", make_wav(), content_type="audio/wav")
-    context.response = context.test.client.post(reverse("upload_song"), {
-        "title": title, "artist": "Test Artist",
-        "genre": "", "album": "", "audio_file": audio,
-    })
+    context.response = context.test.client.post(
+        reverse("upload_song"),
+        {
+            "title": title,
+            "artist": "Test Artist",
+            "genre": "",
+            "album": "",
+            "audio_file": audio,
+        },
+    )
 
 
 @when('"{username}" views the song list')

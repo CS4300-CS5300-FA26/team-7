@@ -4,11 +4,9 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('crate', '0008_alter_song_audio_file'),
-        ('crate', '0008_playlist_user_song_user'),
+        ("crate", "0008_alter_song_audio_file"),
+        ("crate", "0008_playlist_user_song_user"),
     ]
 
-    operations = [
-    ]
+    operations = []

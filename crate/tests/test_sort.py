@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -6,9 +8,8 @@ from crate.models import Song
 
 from .helpers import STRONG_PASSWORD
 
-from unittest.mock import patch
-
 User = get_user_model()
+
 
 class SearchViewTests(TestCase):
     def setUp(self):
@@ -23,8 +24,12 @@ class SearchViewTests(TestCase):
         ]
         for title, artist, genre, minutes, seconds in rows:
             Song.objects.create(
-                title=title, artist=artist, genre=genre,
-                minutes=minutes, seconds=seconds, user=self.user,
+                title=title,
+                artist=artist,
+                genre=genre,
+                minutes=minutes,
+                seconds=seconds,
+                user=self.user,
             )
         self.client.force_login(self.user)
         # The search view now also queries MusicBrainz; these tests cover the
@@ -97,7 +102,9 @@ class SearchViewTests(TestCase):
 
     def test_descending_reverses_order(self):
         self.assertEqual(self.titles(sort="title", dir="desc"), ["Zebra", "Mango", "Kiwi", "apple"])
-        self.assertEqual(self.titles(sort="length", dir="desc"), ["Mango", "Zebra", "apple", "Kiwi"])
+        self.assertEqual(
+            self.titles(sort="length", dir="desc"), ["Mango", "Zebra", "apple", "Kiwi"]
+        )
 
     def test_descending_still_puts_blank_genre_last(self):
         self.assertEqual(self.titles(sort="genre", dir="desc"), ["apple", "Zebra", "Kiwi", "Mango"])

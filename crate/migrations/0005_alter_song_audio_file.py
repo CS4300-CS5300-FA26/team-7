@@ -4,15 +4,14 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('crate', '0004_remove_song_file_path'),
+        ("crate", "0004_remove_song_file_path"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='song',
-            name='audio_file',
-            field=models.FileField(blank=True, default='', null=True, upload_to='audio/'),
+            model_name="song",
+            name="audio_file",
+            field=models.FileField(blank=True, default="", null=True, upload_to="audio/"),
         ),
     ]

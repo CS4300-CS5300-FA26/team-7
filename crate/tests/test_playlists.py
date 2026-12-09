@@ -1,13 +1,13 @@
 """Tests for creating playlists and adding and removing songs."""
- 
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
- 
+
 from crate.models import Playlist, Song
- 
+
 User = get_user_model()
- 
+
 
 # ============ Playlist Tests ==============
 class PlaylistFeatureTests(TestCase):
@@ -44,12 +44,8 @@ class PlaylistFeatureTests(TestCase):
         )
 
         # Create two playlists.
-        self.playlist1 = Playlist.objects.create(
-            name="Test Playlist1", user=self.user
-        )
-        self.playlist2 = Playlist.objects.create(
-            name="Test Playlist2", user=self.user
-        )
+        self.playlist1 = Playlist.objects.create(name="Test Playlist1", user=self.user)
+        self.playlist2 = Playlist.objects.create(name="Test Playlist2", user=self.user)
 
     def test_add_song_to_playlist(self):
         response = self.client.post(
@@ -61,9 +57,7 @@ class PlaylistFeatureTests(TestCase):
         )
 
         self.assertRedirects(response, reverse("song_list"))
-        self.assertTrue(
-            self.playlist1.songs.filter(id=self.song1.id).exists()
-        )
+        self.assertTrue(self.playlist1.songs.filter(id=self.song1.id).exists())
 
     def test_remove_song_from_playlist(self):
         self.playlist1.songs.add(self.song1, self.song2)
@@ -79,12 +73,8 @@ class PlaylistFeatureTests(TestCase):
             response,
             reverse("playlist_detail", args=[self.playlist1.id]),
         )
-        self.assertFalse(
-            self.playlist1.songs.filter(id=self.song1.id).exists()
-        )
-        self.assertTrue(
-            self.playlist1.songs.filter(id=self.song2.id).exists()
-        )
+        self.assertFalse(self.playlist1.songs.filter(id=self.song1.id).exists())
+        self.assertTrue(self.playlist1.songs.filter(id=self.song2.id).exists())
 
         # Removing from a playlist should not delete the Song itself.
         self.assertTrue(Song.objects.filter(id=self.song1.id).exists())
@@ -92,9 +82,7 @@ class PlaylistFeatureTests(TestCase):
     def test_playlist_detail_displays_songs(self):
         self.playlist1.songs.add(self.song1)
 
-        response = self.client.get(
-            reverse("playlist_detail", args=[self.playlist1.id])
-        )
+        response = self.client.get(reverse("playlist_detail", args=[self.playlist1.id]))
 
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Test Playlist1")

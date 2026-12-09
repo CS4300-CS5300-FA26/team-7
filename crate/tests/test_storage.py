@@ -1,18 +1,15 @@
 """Tests that audio uploads are wired to Cloudinary storage."""
- 
+
 from unittest.mock import patch
- 
+
+from cloudinary_storage.storage import VideoMediaCloudinaryStorage
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import TestCase
- 
-from cloudinary_storage.storage import VideoMediaCloudinaryStorage
- 
-from crate.models import Song
- 
-User = get_user_model()
- 
 
+from crate.models import Song
+
+User = get_user_model()
 
 
 # ============ CLOUDINARY STORAGE ==============
@@ -26,6 +23,7 @@ class AudioStorageWiringTests(TestCase):
     def test_audio_stored_as_video_resource_type(self):
         storage = Song._meta.get_field("audio_file").storage
         self.assertEqual(storage.RESOURCE_TYPE, "video")
+
 
 class AudioUploadRoutingTests(TestCase):
     """Saving a Song with audio should upload to Cloudinary, not the local disk."""

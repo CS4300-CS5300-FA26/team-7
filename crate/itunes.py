@@ -5,10 +5,12 @@ No API key and no signup. Good consumer-search relevance, so a query like
 with the same keys the search template already uses (title/artist/album/length),
 plus artwork and an itunes link. The view adds `source` and `audio_url`.
 """
+
 import requests
 
 SEARCH_URL = "https://itunes.apple.com/search"
 LOOKUP_URL = "https://itunes.apple.com/lookup"
+
 
 def search_songs(query, *, limit=15, timeout=10):
     """Return a list of song-metadata dicts matching `query`."""
@@ -17,24 +19,29 @@ def search_songs(query, *, limit=15, timeout=10):
     response.raise_for_status()
     return _parse(response.json())
 
+
 def _parse(data):
     songs = []
     for r in data.get("results", []):
-        songs.append({
-            "title": r.get("trackName", ""),
-            "artist": r.get("artistName", ""),
-            "album": r.get("collectionName", ""),
-            "length": _format_length(r.get("trackTimeMillis")),
-            "artwork": r.get("artworkUrl100", ""),
-            "itunes_url": r.get("trackViewUrl", ""),
-        })
-    return songs 
+        songs.append(
+            {
+                "title": r.get("trackName", ""),
+                "artist": r.get("artistName", ""),
+                "album": r.get("collectionName", ""),
+                "length": _format_length(r.get("trackTimeMillis")),
+                "artwork": r.get("artworkUrl100", ""),
+                "itunes_url": r.get("trackViewUrl", ""),
+            }
+        )
+    return songs
+
 
 def _format_length(ms):
     if not ms:
         return ""
     total_seconds = round(ms / 1000)
     return f"{total_seconds // 60}:{total_seconds % 60:02d}"
+
 
 def lookup_artist(name, *, song_limit=10, timeout=10):
     """Resolve an artist name to their iTunes catalog, for the artist page.
@@ -51,7 +58,7 @@ def lookup_artist(name, *, song_limit=10, timeout=10):
     search_resp.raise_for_status()
     results = search_resp.json().get("results", [])
     if not results or not results[0].get("artistId"):
-        return None 
+        return None
     artist = results[0]
     artist_id = artist["artistId"]
 
@@ -91,7 +98,7 @@ def lookup_artist(name, *, song_limit=10, timeout=10):
         if r.get("wrapperType") == "collection"
     ]
     return {
-        "name": artist.get("artistName", name), 
+        "name": artist.get("artistName", name),
         "artist_url": artist.get("artistLinkUrl", ""),
         "songs": songs,
         "albums": albums,

@@ -7,8 +7,7 @@ step files. The AI client and the iTunes artist lookup are stubbed by the
 Note: the "I am a logged-in user" step is defined in search_steps.py and shared.
 """
 
-from behave import given, when, then
-
+from behave import given, then, when
 from django.urls import reverse
 
 
@@ -18,7 +17,7 @@ def song_playing(context, title, artist):
     context.playing = (title, artist)
 
 
-@when('I open the recommendations for the playing song')
+@when("I open the recommendations for the playing song")
 def open_recs(context):
     title, artist = context.playing
     context.response = context.test.client.get(
@@ -26,7 +25,7 @@ def open_recs(context):
     )
 
 
-@when('I open the recommendations with nothing playing')
+@when("I open the recommendations with nothing playing")
 def open_recs_empty(context):
     context.response = context.test.client.get(reverse("recommendations"))
 
@@ -41,18 +40,16 @@ def select_recommended_song(context, title, artist):
 
 @when('I select the recommended artist "{name}"')
 def select_recommended_artist(context, name):
-    context.response = context.test.client.get(
-        reverse("artist_detail"), {"name": name}
-    )
+    context.response = context.test.client.get(reverse("artist_detail"), {"name": name})
 
 
-@then('at least {count:d} similar songs are shown')
+@then("at least {count:d} similar songs are shown")
 def at_least_songs(context, count):
     songs = context.response.context["rec_songs"]
     context.test.assertGreaterEqual(len(songs), count)
 
 
-@then('at least {count:d} similar artists are shown')
+@then("at least {count:d} similar artists are shown")
 def at_least_artists(context, count):
     artists = context.response.context["rec_artists"]
     context.test.assertGreaterEqual(len(artists), count)
@@ -63,10 +60,10 @@ def song_set_to_play(context, title, artist):
     ctx = context.response.context
     context.test.assertEqual(ctx["seed_title"], title)
     context.test.assertEqual(ctx["seed_artist"], artist)
-    context.test.assertTrue(ctx["seed_audio_url"])   # something will play
+    context.test.assertTrue(ctx["seed_audio_url"])  # something will play
 
 
-@then('I am told to select a song to get recommendations')
+@then("I am told to select a song to get recommendations")
 def told_to_select_a_song(context):
     context.test.assertTrue(context.response.context["no_song"])
     context.test.assertContains(context.response, "Select a song to play")

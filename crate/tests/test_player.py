@@ -1,5 +1,6 @@
 """Tests for the pages that feed the site-wide player and queue: the bar in base.html and the
 Play / Queue buttons on the song list and playlist pages. (The queue itself runs in the browser.)"""
+
 import re
 
 from django.contrib.auth import get_user_model
@@ -68,7 +69,8 @@ class SongListPlayerButtonsTests(TestCase):
         self.bob = User.objects.create_user("bob", password=STRONG_PASSWORD)
         self.client.force_login(self.alice)
         self.song = Song.objects.create(
-            title="Alpha", artist="Ann", audio_file="audio/alpha.mp3", user=self.alice)
+            title="Alpha", artist="Ann", audio_file="audio/alpha.mp3", user=self.alice
+        )
 
     def page(self):
         return self.client.get(reverse("song_list")).content.decode()
@@ -84,7 +86,10 @@ class SongListPlayerButtonsTests(TestCase):
         html = self.page()
         self.assertIn('data-queue-action="play"', html)
         self.assertIn('data-queue-action="add"', html)
-        self.assertEqual(html.count('type="button" class="btn btn-sm btn-primary" data-queue-action="play"'), 1)
+        self.assertEqual(
+            html.count('type="button" class="btn btn-sm btn-primary" data-queue-action="play"'),
+            1,
+        )
 
     def test_rows_no_longer_have_their_own_audio_players(self):
         # one <audio> element for the whole site now, in the bar (comments mention the word, so count real tags)
@@ -98,17 +103,22 @@ class SongListPlayerButtonsTests(TestCase):
         html = self.page()
         self.assertIn("Silent Song", html)
         self.assertIn("No audio file", html)
-        self.assertEqual(html.count("data-song "), 1)   # only Alpha
+        self.assertEqual(html.count("data-song "), 1)  # only Alpha
 
     def test_titles_with_quotes_and_html_are_escaped_in_attributes(self):
         Song.objects.create(title=HOSTILE, artist="Xe", audio_file="audio/x.mp3", user=self.alice)
         html = self.page()
         self.assertIn(f'data-title="{escape(HOSTILE)}"', html)
-        self.assertNotIn(HOSTILE, html)   # never written out raw
+        self.assertNotIn(HOSTILE, html)  # never written out raw
         self.assertIn("&quot;hi&quot;", html)
 
     def test_other_users_songs_never_get_buttons(self):
-        Song.objects.create(title="Bob's Secret", artist="Bob", audio_file="audio/bob.mp3", user=self.bob)
+        Song.objects.create(
+            title="Bob's Secret",
+            artist="Bob",
+            audio_file="audio/bob.mp3",
+            user=self.bob,
+        )
         html = self.page()
         self.assertNotIn("Bob's Secret", html)
         self.assertNotIn("bob.mp3", html)
@@ -123,10 +133,16 @@ class PlaylistPlayerButtonsTests(TestCase):
         self.alice = User.objects.create_user("alice", password=STRONG_PASSWORD)
         self.bob = User.objects.create_user("bob", password=STRONG_PASSWORD)
         self.client.force_login(self.alice)
-        self.a = Song.objects.create(title="Alpha", artist="Ann", audio_file="audio/a.mp3", user=self.alice)
-        self.b = Song.objects.create(title="Bravo", artist="Bo", audio_file="audio/b.mp3", user=self.alice)
+        self.a = Song.objects.create(
+            title="Alpha", artist="Ann", audio_file="audio/a.mp3", user=self.alice
+        )
+        self.b = Song.objects.create(
+            title="Bravo", artist="Bo", audio_file="audio/b.mp3", user=self.alice
+        )
         self.silent = Song.objects.create(title="Silent", artist="Sam", user=self.alice)
-        self.outside = Song.objects.create(title="Outside", artist="Oz", audio_file="audio/o.mp3", user=self.alice)
+        self.outside = Song.objects.create(
+            title="Outside", artist="Oz", audio_file="audio/o.mp3", user=self.alice
+        )
         self.playlist = Playlist.objects.create(name="Mix", user=self.alice)
         self.playlist.songs.set([self.a, self.b, self.silent])
 
@@ -134,14 +150,11 @@ class PlaylistPlayerButtonsTests(TestCase):
         playlist = playlist or self.playlist
         return self.client.get(reverse("playlist_detail", args=[playlist.id])).content.decode()
 
-
-
-
     def test_toolbar_scope_exists_and_contains_the_playlists_songs(self):
         html = self.page()
         self.assertEqual(html.count('id="playlist-songs"'), 1)
-        inside = html[html.index('id="playlist-songs"'):]
-        inside = inside[:inside.index("</table>")]
+        inside = html[html.index('id="playlist-songs"') :]
+        inside = inside[: inside.index("</table>")]
         self.assertIn('data-title="Alpha"', inside)
         self.assertIn('data-title="Bravo"', inside)
 
@@ -155,8 +168,10 @@ class PlaylistPlayerButtonsTests(TestCase):
 
     def test_songs_not_in_the_playlist_are_not_queued_by_play_playlist(self):
         html = self.page()
-        self.assertIn("Outside", html)   # listed under "Add Songs"...
-        self.assertNotIn('data-title="Outside"', html)   # ...but not part of what Play playlist collects
+        self.assertIn("Outside", html)  # listed under "Add Songs"...
+        self.assertNotIn(
+            'data-title="Outside"', html
+        )  # ...but not part of what Play playlist collects
 
     def test_buttons_are_not_shown_for_an_empty_playlist(self):
         empty = Playlist.objects.create(name="Empty", user=self.alice)
@@ -174,7 +189,14 @@ class KeepPlayingNavigationTests(TestCase):
     """Moving between pages swaps only the <main> content, so every logged-in page must have
     exactly one <main>, and the player bar must live outside it."""
 
-    PAGES = ("home", "song_list", "playlists", "recommendations", "my_account", "upload_song")
+    PAGES = (
+        "home",
+        "song_list",
+        "playlists",
+        "recommendations",
+        "my_account",
+        "upload_song",
+    )
 
     def setUp(self):
         self.alice = User.objects.create_user("alice", password=STRONG_PASSWORD)
@@ -204,7 +226,7 @@ class KeepPlayingNavigationTests(TestCase):
         for name in self.PAGES:
             with self.subTest(page=name):
                 html = self.html(name)
-                main = html[html.index("<main>"):html.index("</main>")]
+                main = html[html.index("<main>") : html.index("</main>")]
                 self.assertNotIn('id="player-bar"', main)
                 self.assertNotIn('id="player"', main)
                 self.assertGreater(html.index('id="player-bar"'), html.index("</main>"))
@@ -215,17 +237,25 @@ class KeepPlayingNavigationTests(TestCase):
                 self.assertRegex(self.html(name), r"<title>[^<]+</title>")
 
     def test_navigation_script_is_on_logged_in_pages_once(self):
-        self.assertEqual(self.html("song_list").count("Keeps the music playing while you move around the site"), 1)
+        self.assertEqual(
+            self.html("song_list").count("Keeps the music playing while you move around the site"),
+            1,
+        )
 
     def test_navigation_script_is_not_sent_to_logged_out_visitors(self):
         self.client.logout()
         for name in ("home", "login", "signup"):
             with self.subTest(page=name):
-                self.assertNotIn("Keeps the music playing", self.client.get(reverse(name)).content.decode())
+                self.assertNotIn(
+                    "Keeps the music playing",
+                    self.client.get(reverse(name)).content.decode(),
+                )
 
     def test_logout_form_is_never_intercepted(self):
         # logging out must be a real page load so the player and saved queue are cleared
-        self.assertRegex(self.html("home"), r'<form action="[^"]*logout/" method="post" data-logout>')
+        self.assertRegex(
+            self.html("home"), r'<form action="[^"]*logout/" method="post" data-logout>'
+        )
 
     def test_page_scripts_in_main_are_plain_inline_scripts(self):
         # the navigation code re-creates inline scripts so they run after a swap; external
@@ -233,5 +263,5 @@ class KeepPlayingNavigationTests(TestCase):
         for name in self.PAGES:
             with self.subTest(page=name):
                 html = self.html(name)
-                main = html[html.index("<main>"):html.index("</main>")]
+                main = html[html.index("<main>") : html.index("</main>")]
                 self.assertNotRegex(main, r"<script[^>]+src=")

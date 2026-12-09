@@ -1,16 +1,15 @@
-from behave import given, when, then
-
+from behave import given, then, when
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from crate.models import Song
 from crate import views
+from crate.models import Song
 
 User = get_user_model()
 PW = "Sup3r-Secret-Pass!"
 
 
-@given('I am a logged-in user')
+@given("I am a logged-in user")
 def logged_in(context):
     user, _ = User.objects.get_or_create(username="alice")
     user.set_password(PW)
@@ -21,8 +20,14 @@ def logged_in(context):
 
 @given('I own the song "{title}" by "{artist}"')
 def own_song(context, title, artist):
-    Song.objects.create(title=title, artist=artist, genre="Rock",
-                        minutes=3, seconds=58, user=context.user)
+    Song.objects.create(
+        title=title,
+        artist=artist,
+        genre="Rock",
+        minutes=3,
+        seconds=58,
+        user=context.user,
+    )
 
 
 @when('I search for "{query}"')
@@ -48,7 +53,7 @@ def library_includes(context, title):
     context.test.assertIn(title, titles)
 
 
-@then('the web results play royalty-free music')
+@then("the web results play royalty-free music")
 def web_royalty_free(context):
     results = context.response.context["web_results"]
     context.test.assertTrue(results)

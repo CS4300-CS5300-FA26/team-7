@@ -1,15 +1,14 @@
-from django.db import models
+import mutagen
+from cloudinary_storage.storage import (
+    MediaCloudinaryStorage,
+    VideoMediaCloudinaryStorage,
+)
 from django.conf import settings
 from django.core.exceptions import ValidationError
-
-import mutagen
+from django.db import models
 from mutagen.easyid3 import EasyID3
 
-from cloudinary_storage.storage import MediaCloudinaryStorage, VideoMediaCloudinaryStorage
 
-from enum import Enum
- 
- 
 def read_audio_length(fileobj):
     """Return the length of an audio file in seconds, or None if it can't be read."""
     try:
@@ -23,8 +22,8 @@ def read_audio_length(fileobj):
         except Exception:
             pass
     return length
- 
- 
+
+
 # Which tag names to try for each form field, best match first.
 METADATA_KEYS = {
     "title": ("title",),
@@ -32,8 +31,8 @@ METADATA_KEYS = {
     "album": ("album",),
     "genre": ("genre",),
 }
- 
- 
+
+
 def _first_text(sources, keys):
     """First non-blank tag value for any of `keys`, looking through each tag source in turn."""
     for key in keys:
@@ -49,8 +48,8 @@ def _first_text(sources, keys):
                 if text:
                     return text[:200]  # the model fields are max_length=200
     return None
- 
- 
+
+
 def read_audio_metadata(fileobj):
     """
     Return whatever title/artist/album/genre tags an audio file has, as a dict
@@ -77,40 +76,48 @@ def read_audio_metadata(fileobj):
             fileobj.seek(0)
         except Exception:
             pass
- 
+
     found = {}
     for field, keys in METADATA_KEYS.items():
         text = _first_text(sources, keys)
         if text:
             found[field] = text
     return found
- 
- 
+
+
 class Song(models.Model):
+    """Model for a song uploaded to Crate"""
+
     title = models.CharField(max_length=200)
     artist = models.CharField(max_length=200)
     genre = models.CharField(max_length=200, blank=True)
     album = models.CharField(max_length=200, blank=True)
     year = models.PositiveIntegerField(null=True, blank=True)
-    cover = models.ImageField(upload_to="covers/", null=True, blank=True,
-                              storage=MediaCloudinaryStorage())
- 
+    cover = models.ImageField(
+        upload_to="covers/", null=True, blank=True, storage=MediaCloudinaryStorage()
+    )
+
     # The user who uploaded the song. Users only ever see their own songs.
     # (null=True so songs that existed before this field was added still load;
     # songs with no owner are visible to nobody until an admin assigns one.)
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='songs',  # lets you query: user.songs.all()
+        related_name="songs",  # lets you query: user.songs.all()
         null=True,
         blank=True,
     )
     minutes = models.PositiveIntegerField(null=True, blank=True)
     seconds = models.PositiveIntegerField(null=True, blank=True)
-        
-    audio_file = models.FileField(upload_to="audio/", default='', blank=True, 
-                                  null=True, storage=VideoMediaCloudinaryStorage())
- 
+
+    audio_file = models.FileField(
+        upload_to="audio/",
+        default="",
+        blank=True,
+        null=True,
+        storage=VideoMediaCloudinaryStorage(),
+    )
+
     def __str__(self):
         return str(f"{self.title} — {self.artist}")
         # ---- duration handling ----
@@ -130,11 +137,11 @@ class Song(models.Model):
         lack the clean title/artist metadata the model needs, so they're gated
         out. (Web/search results aren't Song rows and are always eligible.)"""
         return (not self.is_uploaded) and bool(self.title) and bool(self.artist)
- 
+
     def _has_new_audio(self):
         """True when an audio file has been assigned but not yet stored."""
         return bool(self.audio_file) and not self.audio_file._committed
- 
+
     def _set_duration_from_audio(self):
         """Fill minutes/seconds from the new audio file. Returns False if unreadable."""
         length = read_audio_length(self.audio_file.file)
@@ -142,7 +149,7 @@ class Song(models.Model):
             return False
         self.minutes, self.seconds = divmod(int(length), 60)
         return True
- 
+
     def clean(self):
         # Runs for ModelForms (admin + upload page), so a non-audio file gets a
         # proper error message instead of being saved.
@@ -151,7 +158,7 @@ class Song(models.Model):
             raise ValidationError(
                 {"audio_file": "Could not read this file as audio. Upload a valid audio file."}
             )
- 
+
     def save(self, *args, **kwargs):
         # Whenever a new file is attached, the stored duration is recalculated.
         # (If a file can't be parsed here, e.g. Song.objects.create(...) with
@@ -159,25 +166,32 @@ class Song(models.Model):
         if self._has_new_audio():
             self._set_duration_from_audio()
         super().save(*args, **kwargs)
- 
+
+
 class Playlist(models.Model):
+    """Model for a Crate playlist.
+
+    Contains a name, user, songs, and a creation date"""
+
     name = models.CharField(max_length=200)
     # The user who created the playlist. Users only ever see their own playlists.
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
-        related_name='playlists',
+        related_name="playlists",
         null=True,
         blank=True,
     )
-    songs = models.ManyToManyField(Song, related_name='playlists', blank=True)
+    songs = models.ManyToManyField(Song, related_name="playlists", blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
- 
+
     def __str__(self):
         return self.name
 
 
 class UserProfile(models.Model):
+    """A user profile on Crate"""
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,

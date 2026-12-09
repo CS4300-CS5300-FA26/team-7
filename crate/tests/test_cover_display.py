@@ -1,4 +1,5 @@
 """Cover artwork appears throughout song and playlist listings."""
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -8,10 +9,19 @@ from crate.models import Playlist, Song
 
 class CoverDisplayTests(TestCase):
     def setUp(self):
-        self.user = get_user_model().objects.create_user(username="cover_user", password="pass12345")
+        self.user = get_user_model().objects.create_user(
+            username="cover_user", password="pass12345"
+        )
         self.client.force_login(self.user)
-        self.with_cover = Song.objects.create(title="With artwork", artist="Artist", user=self.user, cover="covers/sample.jpg")
-        self.no_cover = Song.objects.create(title="Without artwork", artist="Artist", user=self.user)
+        self.with_cover = Song.objects.create(
+            title="With artwork",
+            artist="Artist",
+            user=self.user,
+            cover="covers/sample.jpg",
+        )
+        self.no_cover = Song.objects.create(
+            title="Without artwork", artist="Artist", user=self.user
+        )
         self.playlist = Playlist.objects.create(name="Favorites", user=self.user)
         self.playlist.songs.add(self.with_cover, self.no_cover)
 

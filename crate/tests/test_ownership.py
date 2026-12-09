@@ -1,18 +1,21 @@
 """Tests that every user only ever sees and changes their own songs and playlists."""
- 
+
 import shutil
 import tempfile
 from unittest.mock import patch
- 
+
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings, TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
- 
+
 from crate.models import Playlist, Song
-from .helpers import make_wav, STRONG_PASSWORD
- 
+
+from .helpers import STRONG_PASSWORD, make_wav
+
 User = get_user_model()
+
+
 class TwoUsersTestCase(TestCase):
     """Alice and Bob each own a song and a playlist; the client starts logged in as Alice."""
 
@@ -21,9 +24,11 @@ class TwoUsersTestCase(TestCase):
         self.bob = User.objects.create_user("bob", password=STRONG_PASSWORD)
         # a stored file name is enough to render a song; the file itself isn't read
         self.alice_song = Song.objects.create(
-            title="Alice Anthem", artist="A", audio_file="audio/a.mp3", user=self.alice)
+            title="Alice Anthem", artist="A", audio_file="audio/a.mp3", user=self.alice
+        )
         self.bob_song = Song.objects.create(
-            title="Bob Ballad", artist="B", audio_file="audio/b.mp3", user=self.bob)
+            title="Bob Ballad", artist="B", audio_file="audio/b.mp3", user=self.bob
+        )
         self.alice_playlist = Playlist.objects.create(name="Alice Mix", user=self.alice)
         self.bob_playlist = Playlist.objects.create(name="Bob Mix", user=self.bob)
         self.alice_playlist.songs.add(self.alice_song)
@@ -32,6 +37,7 @@ class TwoUsersTestCase(TestCase):
 
 
 # ============ SONG LIST ==============
+
 
 class SongListOwnershipTests(TwoUsersTestCase):
     def test_user_sees_only_their_own_songs(self):
@@ -70,6 +76,7 @@ class SongListOwnershipTests(TwoUsersTestCase):
 
 # ============ PLAYLISTS PAGE ==============
 
+
 class PlaylistsPageOwnershipTests(TwoUsersTestCase):
     def test_only_own_playlists_are_listed(self):
         response = self.client.get(reverse("playlists"))
@@ -93,6 +100,7 @@ class PlaylistsPageOwnershipTests(TwoUsersTestCase):
 
 # ============ CREATE PLAYLIST ==============
 
+
 class CreatePlaylistOwnershipTests(TwoUsersTestCase):
     url = "/playlists/create/"
 
@@ -103,12 +111,17 @@ class CreatePlaylistOwnershipTests(TwoUsersTestCase):
         self.assertEqual(list(playlist.songs.all()), [self.alice_song])
 
     def test_other_users_songs_cannot_be_attached_even_if_ids_are_forged(self):
-        self.client.post(self.url, {"name": "Sneaky", "songs": [self.alice_song.id, self.bob_song.id]})
+        self.client.post(
+            self.url,
+            {"name": "Sneaky", "songs": [self.alice_song.id, self.bob_song.id]},
+        )
         playlist = Playlist.objects.get(name="Sneaky")
         self.assertEqual(list(playlist.songs.all()), [self.alice_song])
 
     def test_junk_song_ids_are_ignored_not_a_server_error(self):
-        response = self.client.post(self.url, {"name": "Junk", "songs": ["abc", "", str(self.alice_song.id)]})
+        response = self.client.post(
+            self.url, {"name": "Junk", "songs": ["abc", "", str(self.alice_song.id)]}
+        )
         self.assertEqual(response.status_code, 302)
         self.assertEqual(list(Playlist.objects.get(name="Junk").songs.all()), [self.alice_song])
 
@@ -119,6 +132,7 @@ class CreatePlaylistOwnershipTests(TwoUsersTestCase):
 
 
 # ============ PLAYLIST DETAIL ==============
+
 
 class PlaylistDetailOwnershipTests(TwoUsersTestCase):
     def test_owner_can_view_their_playlist(self):
@@ -132,10 +146,15 @@ class PlaylistDetailOwnershipTests(TwoUsersTestCase):
 
     def test_ownerless_playlist_is_a_404(self):
         legacy = Playlist.objects.create(name="Legacy Mix")
-        self.assertEqual(self.client.get(reverse("playlist_detail", args=[legacy.id])).status_code, 404)
+        self.assertEqual(
+            self.client.get(reverse("playlist_detail", args=[legacy.id])).status_code,
+            404,
+        )
 
     def test_available_songs_are_only_the_users_own(self):
-        extra = Song.objects.create(title="Alice Extra", artist="A", audio_file="audio/x.mp3", user=self.alice)
+        extra = Song.objects.create(
+            title="Alice Extra", artist="A", audio_file="audio/x.mp3", user=self.alice
+        )
         response = self.client.get(reverse("playlist_detail", args=[self.alice_playlist.id]))
         self.assertEqual(list(response.context["available_songs"]), [extra])
         self.assertNotContains(response, "Bob Ballad")
@@ -150,13 +169,18 @@ class PlaylistDetailOwnershipTests(TwoUsersTestCase):
 
 # ============ ADD / REMOVE / DELETE ==============
 
+
 class ChangingThingsOwnershipTests(TwoUsersTestCase):
     def add(self, song, playlist):
         return self.client.post(
-            reverse("add_song_to_playlist", args=[song.id]), {"playlist_id": playlist.id})
+            reverse("add_song_to_playlist", args=[song.id]),
+            {"playlist_id": playlist.id},
+        )
 
     def test_can_add_own_song_to_own_playlist(self):
-        extra = Song.objects.create(title="Extra", artist="A", audio_file="audio/x.mp3", user=self.alice)
+        extra = Song.objects.create(
+            title="Extra", artist="A", audio_file="audio/x.mp3", user=self.alice
+        )
         self.assertEqual(self.add(extra, self.alice_playlist).status_code, 302)
         self.assertTrue(self.alice_playlist.songs.filter(pk=extra.pk).exists())
 
@@ -191,7 +215,13 @@ class ChangingThingsOwnershipTests(TwoUsersTestCase):
             ("get", reverse("playlist_detail", args=[self.alice_playlist.id])),
             ("post", reverse("create_playlist")),
             ("post", reverse("add_song_to_playlist", args=[self.alice_song.id])),
-            ("post", reverse("remove_song_from_playlist", args=[self.alice_playlist.id, self.alice_song.id])),
+            (
+                "post",
+                reverse(
+                    "remove_song_from_playlist",
+                    args=[self.alice_playlist.id, self.alice_song.id],
+                ),
+            ),
             ("post", reverse("song_delete", args=[self.alice_song.id])),
         ]
         for method, url in urls:
@@ -203,6 +233,7 @@ class ChangingThingsOwnershipTests(TwoUsersTestCase):
 
 # ============ DELETED SONGS AND PLAYLISTS ==============
 
+
 class DeletedSongsLeavePlaylistsTests(TwoUsersTestCase):
     def test_deleting_a_song_removes_it_from_every_playlist_page(self):
         second = Playlist.objects.create(name="Second Mix", user=self.alice)
@@ -210,7 +241,9 @@ class DeletedSongsLeavePlaylistsTests(TwoUsersTestCase):
 
         self.client.post(reverse("song_delete", args=[self.alice_song.id]))
 
-        self.assertEqual(Playlist.songs.through.objects.filter(song_id=self.alice_song.id).count(), 0)
+        self.assertEqual(
+            Playlist.songs.through.objects.filter(song_id=self.alice_song.id).count(), 0
+        )
         self.assertNotContains(self.client.get(reverse("playlists")), "Alice Anthem")
         for playlist in (self.alice_playlist, second):
             with self.subTest(playlist=playlist.name):
@@ -231,6 +264,7 @@ class DeletedSongsLeavePlaylistsTests(TwoUsersTestCase):
 
 # ============ UPLOAD ASSIGNS THE OWNER ==============
 
+
 class UploadOwnershipTests(TestCase):
     @classmethod
     def setUpClass(cls):
@@ -244,8 +278,16 @@ class UploadOwnershipTests(TestCase):
         alice = User.objects.create_user("alice", password=STRONG_PASSWORD)
         self.client.force_login(alice)
         audio = SimpleUploadedFile("t.wav", make_wav(), content_type="audio/wav")
-        response = self.client.post(reverse("upload_song"), {
-            "title": "Mine", "artist": "Me", "genre": "", "album": "", "audio_file": audio})
+        response = self.client.post(
+            reverse("upload_song"),
+            {
+                "title": "Mine",
+                "artist": "Me",
+                "genre": "",
+                "album": "",
+                "audio_file": audio,
+            },
+        )
         self.assertRedirects(response, reverse("song_list"))
         self.assertEqual(Song.objects.get(title="Mine").user, alice)
 
@@ -255,8 +297,16 @@ class UploadOwnershipTests(TestCase):
         bob = User.objects.create_user("bob", password=STRONG_PASSWORD)
         self.client.force_login(alice)
         audio = SimpleUploadedFile("t.wav", make_wav(), content_type="audio/wav")
-        self.client.post(reverse("upload_song"), {
-            "title": "Mine", "artist": "Me", "genre": "", "album": "", "audio_file": audio})
+        self.client.post(
+            reverse("upload_song"),
+            {
+                "title": "Mine",
+                "artist": "Me",
+                "genre": "",
+                "album": "",
+                "audio_file": audio,
+            },
+        )
         self.assertContains(self.client.get(reverse("song_list")), "Mine")
         self.client.force_login(bob)
         self.assertNotContains(self.client.get(reverse("song_list")), "Mine")
@@ -266,4 +316,3 @@ class UploadOwnershipTests(TestCase):
         self.client.force_login(alice)
         response = self.client.get(reverse("upload_song"))
         self.assertNotIn("user", response.context["form"].fields)
-

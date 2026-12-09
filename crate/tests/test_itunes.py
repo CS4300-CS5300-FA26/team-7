@@ -1,18 +1,25 @@
-from unittest.mock import patch, Mock
+from unittest.mock import Mock, patch
 
-from django.test import TestCase 
-from crate import itunes 
+from django.test import TestCase
+
+from crate import itunes
 
 SAMPLE = {
     "resultCount": 2,
     "results": [
-        {"trackName": "Shake It Off", "artistName": "Taylor Swift", "collectionName": "1989",
-         "trackTimeMillis": 219200, "artworkUrl100": "https://img/ts100.jpg",
-         "trackViewUrl": "https://music.apple.com/ts"},
+        {
+            "trackName": "Shake It Off",
+            "artistName": "Taylor Swift",
+            "collectionName": "1989",
+            "trackTimeMillis": 219200,
+            "artworkUrl100": "https://img/ts100.jpg",
+            "trackViewUrl": "https://music.apple.com/ts",
+        },
         {"trackName": "Partial", "artistName": "Someone"},
     ],
 }
 EMPTY = {"resultCount": 0, "results": []}
+
 
 class ParseTests(TestCase):
     def test_parses_core_fields(self):
@@ -37,9 +44,9 @@ class SearchTests(TestCase):
     @patch("crate.itunes.requests.get")
     def test_calls_api_and_parses(self, mock_get):
         resp = Mock()
-        resp.json.return_value = SAMPLE 
-        resp.raise_for_status.return_value = None 
-        mock_get.return_value = resp 
+        resp.json.return_value = SAMPLE
+        resp.raise_for_status.return_value = None
+        mock_get.return_value = resp
         songs = itunes.search_songs("shake it off")
         args, kwargs = mock_get.call_args
         self.assertEqual(args[0], itunes.SEARCH_URL)

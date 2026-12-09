@@ -12,8 +12,7 @@ in production, and in a GitHub Actions secret for CI -- never commit it.
 """
 
 import json
-
-import os 
+import os
 
 import requests
 
@@ -28,6 +27,7 @@ _SYSTEM_PROMPT = (
     "Respond with JSON only, in exactly this shape: "
     '{"songs": [{"title": "...", "artist": "..."}], "artists": ["..."]}'
 )
+
 
 def get_recommendations(title, artist, *, num_songs=6, num_artists=6, timeout=20):
     """Return {"songs": [{"title","artist"}, ...], "artists": ["name", ...]}.
@@ -63,6 +63,7 @@ def get_recommendations(title, artist, *, num_songs=6, num_artists=6, timeout=20
     content = response.json()["choices"][0]["message"]["content"]
     return _parse(content)
 
+
 def _parse(content):
     """Turn the model's JSON string into clean, de-duplicated lists."""
     try:
@@ -76,7 +77,7 @@ def _parse(content):
     songs = []
     for item in data.get("songs") or []:
         if not isinstance(item, dict):
-            continue                    # skip null / non-object entries
+            continue  # skip null / non-object entries
         song_title = (item.get("title") or "").strip()
         song_artist = (item.get("artist") or "").strip()
         if song_title:
@@ -85,7 +86,7 @@ def _parse(content):
     artists = []
     for name in data.get("artists") or []:
         if not isinstance(name, str):
-            continue                    # skip null / non-string entries
+            continue  # skip null / non-string entries
         name = (name or "").strip()
         if name and name not in artists:
             artists.append(name)

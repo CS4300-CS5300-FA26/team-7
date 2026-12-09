@@ -2,16 +2,18 @@
 
 import json
 import unittest
-from flaky import flaky
+
 from django.contrib.auth import get_user_model
 from django.test import LiveServerTestCase
 from django.urls import reverse
+from flaky import flaky
 
 try:
     from selenium import webdriver
-    from selenium.webdriver.common.by import By
     from selenium.webdriver.chrome.options import Options
+    from selenium.webdriver.common.by import By
     from selenium.webdriver.support.ui import WebDriverWait
+
     SELENIUM = True
 except ImportError:
     SELENIUM = False
@@ -22,8 +24,6 @@ SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAAB
 
 @unittest.skipUnless(SELENIUM, "selenium is not installed")
 class ShuffleQueueBrowserTests(LiveServerTestCase):
-
-
     ##########################
     # The Setup
     ##########################
@@ -41,9 +41,7 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
         super().tearDownClass()
 
     def setUp(self):
-        self.user = get_user_model().objects.create_user(
-            username="shuffler", password="pass12345"
-        )
+        self.user = get_user_model().objects.create_user(username="shuffler", password="pass12345")
         self.client.force_login(self.user)
         session = self.client.cookies["sessionid"].value
 
@@ -81,7 +79,7 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
 
     # loads 8 songs, presses shuffle, checks that order is changed
     # Flaky since there is a chance the shuffle returns the exact same queue
-    @flaky(max_runs=3,min_passes=1)
+    @flaky(max_runs=3, min_passes=1)
     def test_shuffle_changes_queue_order(self):
         self.open_with_queue(count=8)
         before = self.titles()
@@ -89,9 +87,9 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
         self.driver.find_element(By.ID, "player-shuffle").click()
 
         after = self.titles()
-        self.assertNotEqual(before, after)             # order changed
+        self.assertNotEqual(before, after)  # order changed
         self.assertEqual(sorted(before), sorted(after))  # same songs, none lost
-        self.assertEqual(before[0], after[0])          # current song untouched
+        self.assertEqual(before[0], after[0])  # current song untouched
 
     # loads 2 songs, and checks if button is disabled
     def test_shuffle_button_disabled_with_fewer_than_two_upcoming(self):
