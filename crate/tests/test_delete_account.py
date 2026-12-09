@@ -1,6 +1,7 @@
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
+
 from crate.forms import DeleteAccountForm
 
 User = get_user_model()
@@ -14,9 +15,7 @@ class DeleteAccountTests(TestCase):
     def setUp(self):
         self.username = "tester"
         self.password = "testpass123!"
-        self.user = User.objects.create_user(
-            username=self.username, password=self.password
-        )
+        self.user = User.objects.create_user(username=self.username, password=self.password)
         self.client.login(username=self.username, password=self.password)
         self.account_url = reverse("my_account")
         self.delete_url = reverse("delete_account")
@@ -85,9 +84,7 @@ class DeleteAccountTests(TestCase):
         self.assertEqual(response.status_code, 400)
         self.assertTrue(self.user_exists())
         # passes if the username error is shown
-        self.assertContains(
-            response, "Enter your username to confirm.", status_code=400
-        )
+        self.assertContains(response, "Enter your username to confirm.", status_code=400)
 
     # Extra: confirmation checkbox is required
     def test_unchecked_checkbox_not_deleted(self):

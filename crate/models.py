@@ -1,16 +1,12 @@
-from django.db import models
-from django.conf import settings
-from django.core.exceptions import ValidationError
-
 import mutagen
-from mutagen.easyid3 import EasyID3
-
 from cloudinary_storage.storage import (
     MediaCloudinaryStorage,
     VideoMediaCloudinaryStorage,
 )
-
-from enum import Enum
+from django.conf import settings
+from django.core.exceptions import ValidationError
+from django.db import models
+from mutagen.easyid3 import EasyID3
 
 
 def read_audio_length(fileobj):
@@ -158,9 +154,7 @@ class Song(models.Model):
         super().clean()
         if self._has_new_audio() and not self._set_duration_from_audio():
             raise ValidationError(
-                {
-                    "audio_file": "Could not read this file as audio. Upload a valid audio file."
-                }
+                {"audio_file": "Could not read this file as audio. Upload a valid audio file."}
             )
 
     def save(self, *args, **kwargs):

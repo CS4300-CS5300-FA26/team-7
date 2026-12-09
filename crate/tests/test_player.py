@@ -48,9 +48,7 @@ class PlayerBarTests(TestCase):
     def test_logout_form_is_marked_so_the_queue_can_be_cleared(self):
         self.client.force_login(self.alice)
         html = self.client.get(reverse("home")).content.decode()
-        self.assertRegex(
-            html, r'<form action="[^"]*logout/" method="post" data-logout>'
-        )
+        self.assertRegex(html, r'<form action="[^"]*logout/" method="post" data-logout>')
 
     def test_page_has_no_unrendered_template_tags(self):
         # the player script is inline in base.html; make sure Django didn't trip over it
@@ -89,9 +87,7 @@ class SongListPlayerButtonsTests(TestCase):
         self.assertIn('data-queue-action="play"', html)
         self.assertIn('data-queue-action="add"', html)
         self.assertEqual(
-            html.count(
-                'type="button" class="btn btn-sm btn-primary" data-queue-action="play"'
-            ),
+            html.count('type="button" class="btn btn-sm btn-primary" data-queue-action="play"'),
             1,
         )
 
@@ -110,9 +106,7 @@ class SongListPlayerButtonsTests(TestCase):
         self.assertEqual(html.count("data-song "), 1)  # only Alpha
 
     def test_titles_with_quotes_and_html_are_escaped_in_attributes(self):
-        Song.objects.create(
-            title=HOSTILE, artist="Xe", audio_file="audio/x.mp3", user=self.alice
-        )
+        Song.objects.create(title=HOSTILE, artist="Xe", audio_file="audio/x.mp3", user=self.alice)
         html = self.page()
         self.assertIn(f'data-title="{escape(HOSTILE)}"', html)
         self.assertNotIn(HOSTILE, html)  # never written out raw
@@ -154,9 +148,7 @@ class PlaylistPlayerButtonsTests(TestCase):
 
     def page(self, playlist=None):
         playlist = playlist or self.playlist
-        return self.client.get(
-            reverse("playlist_detail", args=[playlist.id])
-        ).content.decode()
+        return self.client.get(reverse("playlist_detail", args=[playlist.id])).content.decode()
 
     def test_toolbar_scope_exists_and_contains_the_playlists_songs(self):
         html = self.page()
@@ -246,9 +238,7 @@ class KeepPlayingNavigationTests(TestCase):
 
     def test_navigation_script_is_on_logged_in_pages_once(self):
         self.assertEqual(
-            self.html("song_list").count(
-                "Keeps the music playing while you move around the site"
-            ),
+            self.html("song_list").count("Keeps the music playing while you move around the site"),
             1,
         )
 

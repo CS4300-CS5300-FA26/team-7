@@ -3,6 +3,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from crate.models import Song
+
 from .helpers import STRONG_PASSWORD
 
 User = get_user_model()
@@ -19,9 +20,7 @@ class SongFilterTests(TestCase):
             ("Africa", "Rock", 4, 55),
             ("Short Jam", "Rock", 1, 30),
         ]:
-            Song.objects.create(
-                title=t, artist="A", genre=g, minutes=m, seconds=s, user=self.user
-            )
+            Song.objects.create(title=t, artist="A", genre=g, minutes=m, seconds=s, user=self.user)
 
     def shown(self, response):
         """Titles of the songs the page actually displays"""
@@ -64,11 +63,7 @@ class SongFilterTests(TestCase):
 
     def test_two_filters_combine_with_and(self):
         self.assertEqual(
-            self.shown(
-                self.client.get(
-                    reverse("song_list"), {"genre": "Jazz", "length": "long"}
-                )
-            ),
+            self.shown(self.client.get(reverse("song_list"), {"genre": "Jazz", "length": "long"})),
             ["Blue in Green", "So What"],
         )
 

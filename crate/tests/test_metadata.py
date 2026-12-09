@@ -10,7 +10,8 @@ from django.test import TestCase
 from django.urls import reverse
 
 from crate.models import read_audio_metadata
-from .helpers import make_flac, make_mp3, STRONG_PASSWORD, upload
+
+from .helpers import STRONG_PASSWORD, make_flac, make_mp3, upload
 
 User = get_user_model()
 
@@ -20,9 +21,7 @@ User = get_user_model()
 
 class ReadAudioMetadataTests(TestCase):
     def test_reads_all_four_tags(self):
-        data = make_mp3(
-            title="So What", artist="Miles Davis", album="Kind of Blue", genre="Jazz"
-        )
+        data = make_mp3(title="So What", artist="Miles Davis", album="Kind of Blue", genre="Jazz")
         self.assertEqual(
             read_audio_metadata(io.BytesIO(data)),
             {
@@ -35,9 +34,7 @@ class ReadAudioMetadataTests(TestCase):
 
     def test_only_returns_the_tags_that_exist(self):
         data = make_mp3(title="Just A Title")
-        self.assertEqual(
-            read_audio_metadata(io.BytesIO(data)), {"title": "Just A Title"}
-        )
+        self.assertEqual(read_audio_metadata(io.BytesIO(data)), {"title": "Just A Title"})
 
     def test_untagged_audio_gives_empty_dict(self):
         self.assertEqual(read_audio_metadata(io.BytesIO(make_mp3())), {})
@@ -58,9 +55,7 @@ class ReadAudioMetadataTests(TestCase):
 
     def test_multiple_values_use_the_first(self):
         data = make_mp3(artist=["First Artist", "Second Artist"])
-        self.assertEqual(
-            read_audio_metadata(io.BytesIO(data))["artist"], "First Artist"
-        )
+        self.assertEqual(read_audio_metadata(io.BytesIO(data))["artist"], "First Artist")
 
     def test_file_is_rewound_so_it_can_still_be_saved(self):
         fileobj = io.BytesIO(make_mp3(title="T"))
@@ -127,9 +122,7 @@ class FlacMetadataTests(TestCase):
             id3={"title": "ID3 Title", "artist": "ID3 Artist"},
         )
         self.assertEqual(result["title"], "Vorbis Title")
-        self.assertEqual(
-            result["artist"], "ID3 Artist"
-        )  # missing natively, so ID3 fills the gap
+        self.assertEqual(result["artist"], "ID3 Artist")  # missing natively, so ID3 fills the gap
 
     def test_untagged_flac_gives_empty_dict(self):
         self.assertEqual(self.read(), {})
@@ -141,9 +134,7 @@ class FlacMetadataTests(TestCase):
         )
 
     def test_artist_is_preferred_over_album_artist(self):
-        result = self.read(
-            vorbis={"artist": "Real Artist", "albumartist": "Various Artists"}
-        )
+        result = self.read(vorbis={"artist": "Real Artist", "albumartist": "Various Artists"})
         self.assertEqual(result["artist"], "Real Artist")
 
     def test_flac_upload_through_the_endpoint(self):
@@ -194,9 +185,7 @@ class SongMetadataViewTests(TestCase):
         self.assertEqual(self.url, "/upload_song/metadata/")
 
     def test_anonymous_user_is_redirected_to_login(self):
-        response = self.client.post(
-            self.url, {"audio_file": upload(make_mp3(title="T"))}
-        )
+        response = self.client.post(self.url, {"audio_file": upload(make_mp3(title="T"))})
         self.assertRedirects(response, f"{reverse('login')}?next={self.url}")
 
     def test_get_is_not_allowed(self):
@@ -211,9 +200,7 @@ class SongMetadataViewTests(TestCase):
 
     def test_returns_tags_as_json(self):
         self.client.force_login(self.user)
-        data = make_mp3(
-            title="So What", artist="Miles Davis", album="Kind of Blue", genre="Jazz"
-        )
+        data = make_mp3(title="So What", artist="Miles Davis", album="Kind of Blue", genre="Jazz")
         response = self.client.post(self.url, {"audio_file": upload(data)})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
@@ -244,9 +231,7 @@ class SongMetadataViewTests(TestCase):
         from crate.models import Song
 
         self.client.force_login(self.user)
-        self.client.post(
-            self.url, {"audio_file": upload(make_mp3(title="T", artist="A"))}
-        )
+        self.client.post(self.url, {"audio_file": upload(make_mp3(title="T", artist="A"))})
         self.assertEqual(Song.objects.count(), 0)
 
     def test_tag_text_is_returned_as_data_not_markup(self):
@@ -254,6 +239,4 @@ class SongMetadataViewTests(TestCase):
         data = make_mp3(title="<script>alert(1)</script>")
         response = self.client.post(self.url, {"audio_file": upload(data)})
         # JSON-encoded, so the browser sets it via input.value (never as HTML)
-        self.assertEqual(
-            json.loads(response.content)["title"], "<script>alert(1)</script>"
-        )
+        self.assertEqual(json.loads(response.content)["title"], "<script>alert(1)</script>")

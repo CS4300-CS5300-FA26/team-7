@@ -1,5 +1,4 @@
-from behave import given, when, then
-
+from behave import given, then, when
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.urls import reverse

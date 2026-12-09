@@ -4,7 +4,6 @@ from django.urls import reverse
 
 from .helpers import STRONG_PASSWORD
 
-
 User = get_user_model()
 
 

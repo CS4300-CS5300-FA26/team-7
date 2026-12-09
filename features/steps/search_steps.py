@@ -1,10 +1,9 @@
-from behave import given, when, then
-
+from behave import given, then, when
 from django.contrib.auth import get_user_model
 from django.urls import reverse
 
-from crate.models import Song
 from crate import views
+from crate.models import Song
 
 User = get_user_model()
 PW = "Sup3r-Secret-Pass!"

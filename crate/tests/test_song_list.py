@@ -9,6 +9,7 @@ from django.test import TestCase
 from django.urls import reverse
 
 from crate.models import Song
+
 from .helpers import *
 
 User = get_user_model()
@@ -45,9 +46,7 @@ class SongListViewTests(TestCase):
 
     @patch("cloudinary.uploader.upload", return_value={"public_id": "audio/test"})
     def test_lists_all_songs(self, mock_upload):
-        audio = SimpleUploadedFile(
-            "test.mp3", b"fake audio bytes", content_type="audio/mpeg"
-        )
+        audio = SimpleUploadedFile("test.mp3", b"fake audio bytes", content_type="audio/mpeg")
         Song.objects.create(
             title="So What",
             artist="Miles Davis",
@@ -76,9 +75,7 @@ class SongListViewTests(TestCase):
 
     @patch("cloudinary.uploader.upload", return_value={"public_id": "audio/test"})
     def test_song_content_is_html_escaped(self, mock_upload):
-        audio = SimpleUploadedFile(
-            "test.mp3", b"fake audio bytes", content_type="audio/mpeg"
-        )
+        audio = SimpleUploadedFile("test.mp3", b"fake audio bytes", content_type="audio/mpeg")
         Song.objects.create(
             title="<script>alert(1)</script>",
             artist="X",
@@ -100,9 +97,7 @@ class SongMetadataViewTests(TestCase):
         self.assertEqual(self.url, "/upload_song/metadata/")
 
     def test_anonymous_user_is_redirected_to_login(self):
-        response = self.client.post(
-            self.url, {"audio_file": upload(make_mp3(title="T"))}
-        )
+        response = self.client.post(self.url, {"audio_file": upload(make_mp3(title="T"))})
         self.assertRedirects(response, f"{reverse('login')}?next={self.url}")
 
     def test_get_is_not_allowed(self):
@@ -117,9 +112,7 @@ class SongMetadataViewTests(TestCase):
 
     def test_returns_tags_as_json(self):
         self.client.force_login(self.user)
-        data = make_mp3(
-            title="So What", artist="Miles Davis", album="Kind of Blue", genre="Jazz"
-        )
+        data = make_mp3(title="So What", artist="Miles Davis", album="Kind of Blue", genre="Jazz")
         response = self.client.post(self.url, {"audio_file": upload(data)})
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response["Content-Type"], "application/json")
@@ -150,9 +143,7 @@ class SongMetadataViewTests(TestCase):
         from crate.models import Song
 
         self.client.force_login(self.user)
-        self.client.post(
-            self.url, {"audio_file": upload(make_mp3(title="T", artist="A"))}
-        )
+        self.client.post(self.url, {"audio_file": upload(make_mp3(title="T", artist="A"))})
         self.assertEqual(Song.objects.count(), 0)
 
     def test_tag_text_is_returned_as_data_not_markup(self):
@@ -160,6 +151,4 @@ class SongMetadataViewTests(TestCase):
         data = make_mp3(title="<script>alert(1)</script>")
         response = self.client.post(self.url, {"audio_file": upload(data)})
         # JSON-encoded, so the browser sets it via input.value (never as HTML)
-        self.assertEqual(
-            json.loads(response.content)["title"], "<script>alert(1)</script>"
-        )
+        self.assertEqual(json.loads(response.content)["title"], "<script>alert(1)</script>")

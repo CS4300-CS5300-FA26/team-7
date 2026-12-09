@@ -7,8 +7,7 @@ step files. The AI client and the iTunes artist lookup are stubbed by the
 Note: the "I am a logged-in user" step is defined in search_steps.py and shared.
 """
 
-from behave import given, when, then
-
+from behave import given, then, when
 from django.urls import reverse
 
 

@@ -6,11 +6,12 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core.files.uploadedfile import SimpleUploadedFile
-from django.test import override_settings, TestCase
+from django.test import TestCase, override_settings
 from django.urls import reverse
 
 from crate.models import Playlist, Song
-from .helpers import make_wav, STRONG_PASSWORD
+
+from .helpers import STRONG_PASSWORD, make_wav
 
 User = get_user_model()
 
@@ -63,9 +64,7 @@ class SongListOwnershipTests(TwoUsersTestCase):
         response = self.client.get(reverse("song_list"))
         self.assertContains(response, "Alice Chill")
         self.assertNotContains(response, "Bob Mix")
-        self.assertCountEqual(
-            response.context["playlists"], [self.alice_playlist, chill]
-        )
+        self.assertCountEqual(response.context["playlists"], [self.alice_playlist, chill])
 
     def test_own_song_without_audio_is_listed_so_it_can_be_deleted(self):
         ghost = Song.objects.create(title="No Audio Song", artist="A", user=self.alice)
@@ -124,9 +123,7 @@ class CreatePlaylistOwnershipTests(TwoUsersTestCase):
             self.url, {"name": "Junk", "songs": ["abc", "", str(self.alice_song.id)]}
         )
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(
-            list(Playlist.objects.get(name="Junk").songs.all()), [self.alice_song]
-        )
+        self.assertEqual(list(Playlist.objects.get(name="Junk").songs.all()), [self.alice_song])
 
     def test_blank_name_creates_nothing(self):
         before = Playlist.objects.count()
@@ -139,16 +136,12 @@ class CreatePlaylistOwnershipTests(TwoUsersTestCase):
 
 class PlaylistDetailOwnershipTests(TwoUsersTestCase):
     def test_owner_can_view_their_playlist(self):
-        response = self.client.get(
-            reverse("playlist_detail", args=[self.alice_playlist.id])
-        )
+        response = self.client.get(reverse("playlist_detail", args=[self.alice_playlist.id]))
         self.assertEqual(response.status_code, 200)
         self.assertContains(response, "Alice Anthem")
 
     def test_other_users_playlist_is_a_404(self):
-        response = self.client.get(
-            reverse("playlist_detail", args=[self.bob_playlist.id])
-        )
+        response = self.client.get(reverse("playlist_detail", args=[self.bob_playlist.id]))
         self.assertEqual(response.status_code, 404)
 
     def test_ownerless_playlist_is_a_404(self):
@@ -162,18 +155,14 @@ class PlaylistDetailOwnershipTests(TwoUsersTestCase):
         extra = Song.objects.create(
             title="Alice Extra", artist="A", audio_file="audio/x.mp3", user=self.alice
         )
-        response = self.client.get(
-            reverse("playlist_detail", args=[self.alice_playlist.id])
-        )
+        response = self.client.get(reverse("playlist_detail", args=[self.alice_playlist.id]))
         self.assertEqual(list(response.context["available_songs"]), [extra])
         self.assertNotContains(response, "Bob Ballad")
 
     def test_a_stray_foreign_song_inside_a_playlist_is_not_shown(self):
         # e.g. left over from before songs had owners, or added through the admin
         self.alice_playlist.songs.add(self.bob_song)
-        response = self.client.get(
-            reverse("playlist_detail", args=[self.alice_playlist.id])
-        )
+        response = self.client.get(reverse("playlist_detail", args=[self.alice_playlist.id]))
         self.assertNotContains(response, "Bob Ballad")
         self.assertEqual(list(response.context["songs"]), [self.alice_song])
 
@@ -204,9 +193,7 @@ class ChangingThingsOwnershipTests(TwoUsersTestCase):
         self.assertFalse(self.bob_playlist.songs.filter(pk=self.alice_song.pk).exists())
 
     def test_cannot_remove_songs_from_someone_elses_playlist(self):
-        url = reverse(
-            "remove_song_from_playlist", args=[self.bob_playlist.id, self.bob_song.id]
-        )
+        url = reverse("remove_song_from_playlist", args=[self.bob_playlist.id, self.bob_song.id])
         self.assertEqual(self.client.post(url).status_code, 404)
         self.assertTrue(self.bob_playlist.songs.filter(pk=self.bob_song.pk).exists())
 

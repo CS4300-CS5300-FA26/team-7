@@ -25,9 +25,7 @@ class Migration(migrations.Migration):
                 ("created_at", models.DateTimeField(auto_now_add=True)),
                 (
                     "songs",
-                    models.ManyToManyField(
-                        blank=True, related_name="playlists", to="crate.song"
-                    ),
+                    models.ManyToManyField(blank=True, related_name="playlists", to="crate.song"),
                 ),
             ],
         ),

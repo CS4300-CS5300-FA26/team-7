@@ -9,11 +9,9 @@ import tempfile
 import wave
 
 from django.core.files.uploadedfile import SimpleUploadedFile
-
 from mutagen.easyid3 import EasyID3
 from mutagen.flac import FLAC
 from mutagen.id3 import ID3, TALB, TCON, TIT2, TPE1
-
 
 STRONG_PASSWORD = "Sup3r-Secret-Pass!"
 

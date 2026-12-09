@@ -1,6 +1,7 @@
 from django import forms
-from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
+from django.contrib.auth.models import User
+
 from .models import Song, UserProfile
 
 
@@ -39,19 +40,12 @@ class EditProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.order_fields(("display_name", "email", "image"))
         self.fields["email"].initial = user.email
-        self.fields["image"].error_messages["invalid_image"] = (
-            "This file type is not supported."
-        )
+        self.fields["image"].error_messages["invalid_image"] = "This file type is not supported."
         self.fields["image"].widget.attrs["accept"] = ".jpg,.jpeg,.png,.gif,.webp,.bmp"
 
     def clean_email(self):
         email = self.cleaned_data["email"]
-        if (
-            email
-            and User.objects.filter(email__iexact=email)
-            .exclude(pk=self.user.pk)
-            .exists()
-        ):
+        if email and User.objects.filter(email__iexact=email).exclude(pk=self.user.pk).exists():
             raise forms.ValidationError("A user with that email already exists.")
         return email
 
@@ -60,8 +54,7 @@ class EditProfileForm(forms.ModelForm):
         supported_formats = {"JPEG", "PNG", "GIF", "WEBP", "BMP"}
         if (
             image
-            and getattr(getattr(image, "image", None), "format", None)
-            not in supported_formats
+            and getattr(getattr(image, "image", None), "format", None) not in supported_formats
         ):
             raise forms.ValidationError("This file type is not supported.")
         return image

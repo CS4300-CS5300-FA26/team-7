@@ -12,7 +12,6 @@ in production, and in a GitHub Actions secret for CI -- never commit it.
 """
 
 import json
-
 import os
 
 import requests

@@ -1,7 +1,8 @@
-from behave import given, when, then
+from behave import given, then, when
 from django.contrib.auth import get_user_model
 from django.urls import reverse
-from crate.models import Song, Playlist
+
+from crate.models import Playlist, Song
 
 User = get_user_model()
 
@@ -29,9 +30,7 @@ def user_has_song(context, username, title):
 @given('"{username}" is logged in')
 @when('"{username}" is logged in')
 def login(context, username):
-    ok = context.test.client.login(
-        username=username, password=_passwords(context)[username]
-    )
+    ok = context.test.client.login(username=username, password=_passwords(context)[username])
     context.test.assertTrue(ok, f"login failed for {username}")
 
 
@@ -40,9 +39,7 @@ def login(context, username):
 def create_playlist(context, username, name, song_title):
     user = User.objects.get(username=username)
     song = Song.objects.get(title=song_title, user=user)
-    context.test.client.post(
-        reverse("create_playlist"), {"name": name, "songs": [str(song.id)]}
-    )
+    context.test.client.post(reverse("create_playlist"), {"name": name, "songs": [str(song.id)]})
 
 
 @when('"{username}" submits the create-playlist form with a blank name')

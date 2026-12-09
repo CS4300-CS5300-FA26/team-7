@@ -2,15 +2,16 @@
 
 import json
 import unittest
-from flaky import flaky
+
 from django.contrib.auth import get_user_model
 from django.test import LiveServerTestCase
 from django.urls import reverse
+from flaky import flaky
 
 try:
     from selenium import webdriver
-    from selenium.webdriver.common.by import By
     from selenium.webdriver.chrome.options import Options
+    from selenium.webdriver.common.by import By
     from selenium.webdriver.support.ui import WebDriverWait
 
     SELENIUM = True
@@ -18,9 +19,7 @@ except ImportError:
     SELENIUM = False
 
 # Tiny valid WAV so the <audio> element doesn't fire an error and skip tracks.
-SILENT_WAV = (
-    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="
-)
+SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="
 
 
 @unittest.skipUnless(SELENIUM, "selenium is not installed")
@@ -42,9 +41,7 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
         super().tearDownClass()
 
     def setUp(self):
-        self.user = get_user_model().objects.create_user(
-            username="shuffler", password="pass12345"
-        )
+        self.user = get_user_model().objects.create_user(username="shuffler", password="pass12345")
         self.client.force_login(self.user)
         session = self.client.cookies["sessionid"].value
 
@@ -58,9 +55,7 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
             {"id": str(n), "title": f"Song {n}", "artist": "Artist", "url": SILENT_WAV}
             for n in range(1, count + 1)
         ]
-        payload = json.dumps(
-            {"items": items, "index": index, "time": 0, "playing": False}
-        )
+        payload = json.dumps({"items": items, "index": index, "time": 0, "playing": False})
         self.driver.execute_script(
             "localStorage.setItem(arguments[0], arguments[1]);",
             f"crate-queue-{self.user.pk}",

@@ -1,7 +1,7 @@
 """Store new song cover uploads on Cloudinary rather than ephemeral local disk."""
 
-from django.db import migrations, models
 import cloudinary_storage.storage
+from django.db import migrations, models
 
 
 class Migration(migrations.Migration):

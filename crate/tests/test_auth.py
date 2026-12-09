@@ -1,6 +1,6 @@
 """Tests for signing up, logging in and out, and the full auth flow."""
 
-from django.contrib.auth import get_user_model, SESSION_KEY
+from django.contrib.auth import SESSION_KEY, get_user_model
 from django.contrib.auth.forms import UserCreationForm
 from django.test import TestCase
 from django.urls import reverse
@@ -45,26 +45,20 @@ class LoginTests(TestCase):
         self.assertEqual(int(self.client.session[SESSION_KEY]), self.user.pk)
 
     def test_wrong_password_rejected(self):
-        response = self.client.post(
-            self.url, {"username": "alice", "password": "wrong-password"}
-        )
+        response = self.client.post(self.url, {"username": "alice", "password": "wrong-password"})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(SESSION_KEY, self.client.session)
         self.assertTrue(response.context["form"].errors)
 
     def test_unknown_user_rejected(self):
-        response = self.client.post(
-            self.url, {"username": "nobody", "password": STRONG_PASSWORD}
-        )
+        response = self.client.post(self.url, {"username": "nobody", "password": STRONG_PASSWORD})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
     def test_inactive_user_cannot_log_in(self):
         self.user.is_active = False
         self.user.save()
-        response = self.client.post(
-            self.url, {"username": "alice", "password": STRONG_PASSWORD}
-        )
+        response = self.client.post(self.url, {"username": "alice", "password": STRONG_PASSWORD})
         self.assertEqual(response.status_code, 200)
         self.assertNotIn(SESSION_KEY, self.client.session)
 
@@ -130,9 +124,7 @@ class AuthFlowIntegrationTests(TestCase):
         self.assertEqual(self.client.get(reverse("song_list")).status_code, 302)
 
         # Log back in -> access restored
-        self.client.post(
-            reverse("login"), {"username": "flow", "password": STRONG_PASSWORD}
-        )
+        self.client.post(reverse("login"), {"username": "flow", "password": STRONG_PASSWORD})
         self.assertEqual(self.client.get(reverse("song_list")).status_code, 200)
 
 
@@ -178,9 +170,7 @@ class SignupViewTests(TestCase):
         self.assertEqual(int(self.client.session[SESSION_KEY]), user.pk)
 
     def test_mismatched_passwords_rejected(self):
-        response = self.client.post(
-            self.url, self.valid_data(password2="Different-Pass-123!")
-        )
+        response = self.client.post(self.url, self.valid_data(password2="Different-Pass-123!"))
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="newuser").exists())
         self.assertIn("password2", response.context["form"].errors)
@@ -207,18 +197,14 @@ class SignupViewTests(TestCase):
         self.assertFalse(User.objects.filter(username="newuser").exists())
 
     def test_short_password_rejected(self):
-        response = self.client.post(
-            self.url, self.valid_data(password1="Ab1!x", password2="Ab1!x")
-        )
+        response = self.client.post(self.url, self.valid_data(password1="Ab1!x", password2="Ab1!x"))
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="newuser").exists())
 
     def test_password_similar_to_username_rejected(self):
         response = self.client.post(
             self.url,
-            self.valid_data(
-                username="johnsmith1", password1="johnsmith1", password2="johnsmith1"
-            ),
+            self.valid_data(username="johnsmith1", password1="johnsmith1", password2="johnsmith1"),
         )
         self.assertEqual(response.status_code, 200)
         self.assertFalse(User.objects.filter(username="johnsmith1").exists())

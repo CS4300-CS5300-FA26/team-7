@@ -1,3 +1,5 @@
+from unittest.mock import patch
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -5,8 +7,6 @@ from django.urls import reverse
 from crate.models import Song
 
 from .helpers import STRONG_PASSWORD
-
-from unittest.mock import patch
 
 User = get_user_model()
 
@@ -98,22 +98,16 @@ class SearchViewTests(TestCase):
         self.assertEqual(self.titles(sort="genre"), ["Kiwi", "Zebra", "apple", "Mango"])
 
     def test_sort_by_length_puts_unknown_length_last(self):
-        self.assertEqual(
-            self.titles(sort="length"), ["apple", "Zebra", "Mango", "Kiwi"]
-        )
+        self.assertEqual(self.titles(sort="length"), ["apple", "Zebra", "Mango", "Kiwi"])
 
     def test_descending_reverses_order(self):
-        self.assertEqual(
-            self.titles(sort="title", dir="desc"), ["Zebra", "Mango", "Kiwi", "apple"]
-        )
+        self.assertEqual(self.titles(sort="title", dir="desc"), ["Zebra", "Mango", "Kiwi", "apple"])
         self.assertEqual(
             self.titles(sort="length", dir="desc"), ["Mango", "Zebra", "apple", "Kiwi"]
         )
 
     def test_descending_still_puts_blank_genre_last(self):
-        self.assertEqual(
-            self.titles(sort="genre", dir="desc"), ["apple", "Zebra", "Kiwi", "Mango"]
-        )
+        self.assertEqual(self.titles(sort="genre", dir="desc"), ["apple", "Zebra", "Kiwi", "Mango"])
 
     def test_invalid_sort_is_ignored(self):
         response = self.client.get(self.url, {"sort": "password; DROP TABLE"})
@@ -136,6 +130,4 @@ class SearchViewTests(TestCase):
         # "r" matches Zebra (Zebra) and apple (rock) only
         self.assertEqual(self.titles(q="r"), ["Zebra", "apple"])
         self.assertEqual(self.titles(q="r", sort="title"), ["apple", "Zebra"])
-        self.assertEqual(
-            self.titles(q="r", sort="length", dir="desc"), ["Zebra", "apple"]
-        )
+        self.assertEqual(self.titles(q="r", sort="length", dir="desc"), ["Zebra", "apple"])

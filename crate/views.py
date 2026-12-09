@@ -1,36 +1,28 @@
 # Errors to logs
-import logging
 
 # security
-import secrets
 
 # check expiration
-import time
 
-from django.conf import settings
-from django.core.mail import send_mail
 import requests
-
-from django.shortcuts import render, redirect, get_object_or_404
-from django.http import JsonResponse
-from django.views.decorators.http import require_POST
-
-from django.db.models import Case, F, IntegerField, Q, When, Value
-from django.db.models.functions import Lower, Coalesce
 
 # Imports for my_account view
 from django.contrib import messages
-from django.contrib.auth import update_session_auth_hash, login, get_user_model
+from django.contrib.auth import login, logout, update_session_auth_hash
 from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
-from django.contrib.auth import logout
+from django.db.models import Case, F, IntegerField, Q, Value, When
+from django.db.models.functions import Coalesce, Lower
+from django.http import JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.views.decorators.http import require_POST
 
-
-from crate.models import Song, Playlist, UserProfile, read_audio_metadata
 from crate import itunes
 from crate import recommendations as rec_client
-from .forms import SongForm, EditSongForm, EditProfileForm, DeleteAccountForm
+from crate.models import Playlist, Song, UserProfile, read_audio_metadata
+
+from .forms import DeleteAccountForm, EditProfileForm, EditSongForm, SongForm
 from .forms import EmailUserCreationForm as UserCreationForm
 
 # ============ VIEWS ==============
@@ -90,8 +82,7 @@ def song_list(request):
     if length in LENGTH_BUCKETS:
         lo, hi = LENGTH_BUCKETS[length]
         songs = songs.annotate(
-            total_seconds=Coalesce(F("minutes"), Value(0)) * 60
-            + Coalesce(F("seconds"), Value(0))
+            total_seconds=Coalesce(F("minutes"), Value(0)) * 60 + Coalesce(F("seconds"), Value(0))
         ).filter(total_seconds__gte=lo)
         if hi is not None:
             songs = songs.filter(total_seconds__lte=hi)
@@ -268,9 +259,7 @@ def my_account(request):
 def edit_profile(request):
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     if request.method == "POST":
-        form = EditProfileForm(
-            request.POST, request.FILES, instance=profile, user=request.user
-        )
+        form = EditProfileForm(request.POST, request.FILES, instance=profile, user=request.user)
         if form.is_valid():
             form.save()
             messages.success(request, "Your profile has been updated.")
@@ -381,9 +370,7 @@ def song_metadata(request):
 @login_required
 @require_POST
 def song_delete(request, id):
-    song = get_object_or_404(
-        Song, id=id, user=request.user
-    )  # other users' songs are a 404
+    song = get_object_or_404(Song, id=id, user=request.user)  # other users' songs are a 404
     song.delete()
     return redirect("song_list")
 
@@ -473,9 +460,7 @@ def search(request):
     # Paginate the web results (iTunes caps a query at 200 results).
     paginator = Paginator(web_results, 10)
     web_page = paginator.get_page(request.GET.get("page"))
-    page_range = list(
-        paginator.get_elided_page_range(web_page.number, on_each_side=2, on_ends=1)
-    )
+    page_range = list(paginator.get_elided_page_range(web_page.number, on_each_side=2, on_ends=1))
 
     return render(
         request,

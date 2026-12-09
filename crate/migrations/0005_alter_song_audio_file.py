@@ -12,8 +12,6 @@ class Migration(migrations.Migration):
         migrations.AlterField(
             model_name="song",
             name="audio_file",
-            field=models.FileField(
-                blank=True, default="", null=True, upload_to="audio/"
-            ),
+            field=models.FileField(blank=True, default="", null=True, upload_to="audio/"),
         ),
     ]

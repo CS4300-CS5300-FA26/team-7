@@ -1,4 +1,4 @@
-from django.contrib.auth import get_user_model, SESSION_KEY
+from django.contrib.auth import SESSION_KEY, get_user_model
 from django.test import TestCase
 from django.urls import reverse
 
@@ -13,9 +13,7 @@ class ChangePasswordTests(TestCase):
     def setUp(self):
         self.old_password = "oldpass123!"
         self.new_password = "newpass123"
-        self.user = User.objects.create_user(
-            username="tester", password=self.old_password
-        )
+        self.user = User.objects.create_user(username="tester", password=self.old_password)
         self.client.login(username="tester", password=self.old_password)
         self.url = reverse("my_account")
 
@@ -68,9 +66,7 @@ class ChangePasswordTests(TestCase):
     # Scenario 2: changing the password successfully
     def test_password_changed_successfully(self):
         # submit the form with correct passwords
-        response = self.post_change(
-            self.old_password, self.new_password, self.new_password
-        )
+        response = self.post_change(self.old_password, self.new_password, self.new_password)
         # passes if we are back on account page
         self.assertRedirects(response, self.url)
         # reload the user from the database to get new password

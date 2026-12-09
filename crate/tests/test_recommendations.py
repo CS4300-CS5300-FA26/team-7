@@ -6,10 +6,8 @@ Two layers, both offline (no real network / no real API key):
 """
 
 import json
-
 import os
-
-from unittest.mock import patch, Mock
+from unittest.mock import Mock, patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
@@ -18,7 +16,6 @@ from django.urls import reverse
 from crate import recommendations, views
 
 from .helpers import STRONG_PASSWORD
-
 
 User = get_user_model()
 
@@ -58,9 +55,7 @@ class RecommendationsParseTests(TestCase):
             }
         )
         data = recommendations._parse(content)
-        self.assertEqual(
-            data["songs"], [{"title": "A", "artist": "B"}]
-        )  # blank title dropped
+        self.assertEqual(data["songs"], [{"title": "A", "artist": "B"}])  # blank title dropped
         self.assertEqual(data["artists"], ["X", "Y"])  # duplicate dropped
 
     def test_bad_json_raises_value_error(self):
@@ -91,9 +86,7 @@ class RecommendationsRequestTests(TestCase):
     def test_calls_api_and_returns_parsed(self, mock_post):
         resp = Mock()
         resp.raise_for_status.return_value = None
-        resp.json.return_value = {
-            "choices": [{"message": {"content": json.dumps(RECS)}}]
-        }
+        resp.json.return_value = {"choices": [{"message": {"content": json.dumps(RECS)}}]}
         mock_post.return_value = resp
 
         data = recommendations.get_recommendations("Shake It Off", "Taylor Swift")
@@ -131,9 +124,7 @@ class RecommendationsViewTests(TestCase):
     @patch("crate.views.rec_client.get_recommendations", return_value=RECS)
     def test_shows_at_least_three_songs_and_artists(self, _mock):
         # Scenario 1
-        r = self.client.get(
-            self.url, {"title": "Shake It Off", "artist": "Taylor Swift"}
-        )
+        r = self.client.get(self.url, {"title": "Shake It Off", "artist": "Taylor Swift"})
         self.assertFalse(r.context["no_song"])
         self.assertFalse(r.context["rec_error"])
         self.assertGreaterEqual(len(r.context["rec_songs"]), 3)

@@ -1,8 +1,9 @@
-from django.test import TestCase
 from django.contrib.auth import get_user_model
-from .helpers import *
+from django.test import TestCase
 
 from crate.models import Song
+
+from .helpers import *
 
 User = get_user_model()
 

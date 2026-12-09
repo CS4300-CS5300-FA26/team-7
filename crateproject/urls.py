@@ -16,16 +16,15 @@ Including another URLconf
 """
 
 from django.conf import settings
-from django.urls import path, include
-from django.contrib import admin
 from django.conf.urls.static import static
-
-# allows us to take our views and create a url to that page
-from crate import views
+from django.contrib import admin
 
 # for password reset
 from django.contrib.auth import views as auth_views
+from django.urls import include, path
 
+# allows us to take our views and create a url to that page
+from crate import views
 
 urlpatterns = [
     path("admin/", admin.site.urls),

@@ -68,9 +68,7 @@ class EditSongTests(TestCase):
             },
         )
         self.assertEqual(response.status_code, 200)
-        self.assertFormError(
-            response.context["form"], "year", "Enter a four-digit release year."
-        )
+        self.assertFormError(response.context["form"], "year", "Enter a four-digit release year.")
         self.song.refresh_from_db()
         self.assertEqual(self.song.title, "Original")
 
