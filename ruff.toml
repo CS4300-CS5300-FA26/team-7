@@ -1,0 +1,9 @@
+line-length = 100
+target-version = "py312"
+
+[lint]
+select = ["PL", "I001", "F401", "E401", "E501", "F841"]
+
+[lint.isort]
+known-first-party = ["crate", "crateproject"]
+known-third-party = ["enchant"]

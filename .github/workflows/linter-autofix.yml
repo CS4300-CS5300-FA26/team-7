@@ -23,7 +23,7 @@ jobs:
       - name: Auto-fix Pylint rules with Ruff
         uses: astral-sh/ruff-action@v4.1.0
         with:
-          args: "check --select PL --fix --exit-zero --unsafe-fixes"
+          args: "check --fix --exit-zero --unsafe-fixes"
 
           
       - name: Format code with Ruff

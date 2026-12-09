@@ -25,13 +25,12 @@ from django.contrib.auth.decorators import login_required
 from django.contrib.auth.forms import PasswordChangeForm
 from django.core.paginator import Paginator
 from django.contrib.auth import logout
-from .forms import DeleteAccountForm
 
 
 from crate.models import Song, Playlist, UserProfile, read_audio_metadata
 from crate import itunes
 from crate import recommendations as rec_client
-from .forms import SongForm, EditSongForm, EditProfileForm
+from .forms import SongForm, EditSongForm, EditProfileForm, DeleteAccountForm
 from .forms import EmailUserCreationForm as UserCreationForm
 
 # ============ VIEWS ==============
