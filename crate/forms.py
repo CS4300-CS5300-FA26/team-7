@@ -7,6 +7,7 @@ from .models import Song, UserProfile
 
 class SongForm(forms.ModelForm):
     """Song upload form (Title, Artist, Genre, Album, File)"""
+
     class Meta:
         model = Song
         fields = ["title", "artist", "genre", "album", "audio_file"]
@@ -19,6 +20,7 @@ class SongForm(forms.ModelForm):
 
 class EditSongForm(forms.ModelForm):
     """Edit song form (title, artist, genre, album, year, cover)"""
+
     class Meta:
         model = Song
         fields = ["title", "artist", "genre", "album", "year", "cover"]
@@ -31,7 +33,8 @@ class EditSongForm(forms.ModelForm):
 
 
 class EditProfileForm(forms.ModelForm):
-    """Form to edit profile.  """
+    """Form to edit profile."""
+
     email = forms.EmailField(required=False)
 
     class Meta:
@@ -72,6 +75,7 @@ class EditProfileForm(forms.ModelForm):
 
 class EmailUserCreationForm(UserCreationForm):
     """Form for signup -- the default user fields + email"""
+
     # Explicitly define email to make it required (it is optional on the default User model)
     email = forms.EmailField(required=True)
 
@@ -88,8 +92,9 @@ class EmailUserCreationForm(UserCreationForm):
 
 class DeleteAccountForm(forms.Form):
     """Delete account verification form
-    
+
     Fields: username, password, confirm (bool)"""
+
     username = forms.CharField(label="Username")
     password = forms.CharField(
         label="Password",

@@ -87,6 +87,7 @@ def read_audio_metadata(fileobj):
 
 class Song(models.Model):
     """Model for a song uploaded to Crate"""
+
     title = models.CharField(max_length=200)
     artist = models.CharField(max_length=200)
     genre = models.CharField(max_length=200, blank=True)
@@ -168,9 +169,10 @@ class Song(models.Model):
 
 
 class Playlist(models.Model):
-    """Model for a Crate playlist.  
-    
+    """Model for a Crate playlist.
+
     Contains a name, user, songs, and a creation date"""
+
     name = models.CharField(max_length=200)
     # The user who created the playlist. Users only ever see their own playlists.
     user = models.ForeignKey(
@@ -189,6 +191,7 @@ class Playlist(models.Model):
 
 class UserProfile(models.Model):
     """A user profile on Crate"""
+
     user = models.OneToOneField(
         settings.AUTH_USER_MODEL,
         on_delete=models.CASCADE,
