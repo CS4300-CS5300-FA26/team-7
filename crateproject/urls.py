@@ -81,7 +81,8 @@ urlpatterns = [
         ),
         name="password_reset",
     ),
-    # Page that shows after the user has submitted the password reset form (tells user to check their email)
+    # Page that shows after the user has submitted the password reset form
+    # (tells user to check their email)
     path(
         "accounts/password_reset/done/",
         auth_views.PasswordResetDoneView.as_view(

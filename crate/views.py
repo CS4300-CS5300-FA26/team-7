@@ -57,14 +57,15 @@ LENGTH_BUCKETS = {
     "long": (301, None),
 }
 
-""" 
-Displays the logged-in user's own songs as a list.
-Login required — only authenticated users can view it, and nobody sees
-anyone else's songs. """
 
 
 @login_required
 def song_list(request):
+    """ 
+    Displays the logged-in user's own songs as a list.
+    Login required — only authenticated users can view it, and nobody sees
+    anyone else's songs. """
+
     # grab this user's songs from the database store it in songs
     songs = Song.objects.filter(user=request.user)
 
@@ -114,13 +115,14 @@ def song_list(request):
     )
 
 
-""" Displays the user's playlists (newest first) plus the user's song list.
- The playlists populate the page's table; the songs feed the
- "Create Playlist" popup's song picker. Login required. """
+
 
 
 @login_required
 def playlists(request):
+    """ Displays the user's playlists (newest first) plus the user's song list.
+    The playlists populate the page's table; the songs feed the
+    "Create Playlist" popup's song picker. Login required. """
     playlists = Playlist.objects.filter(user=request.user).order_by("-created_at")
     songs = Song.objects.filter(user=request.user).order_by("title")
     return render(
@@ -133,16 +135,17 @@ def playlists(request):
     )
 
 
-"""
- Handles the "Create Playlist" form submission (POST only).
- Reads the playlist name and the set of checked song IDs, creates the
- playlist, then attaches the selected songs via the M:N relationship.
- Redirects back to the playlists page when done. """
+
 
 
 @require_POST
 @login_required
 def create_playlist(request):
+    """
+    Handles the "Create Playlist" form submission (POST only).
+    Reads the playlist name and the set of checked song IDs, creates the
+    playlist, then attaches the selected songs via the M:N relationship.
+    Redirects back to the playlists page when done. """
     name = request.POST.get("name", "").strip()
     song_ids = request.POST.getlist("songs")  # all checked boxes named "songs"
     if name:
@@ -153,11 +156,12 @@ def create_playlist(request):
     return redirect("playlists")
 
 
-""" Allows viewing a playlist. Takes in request and playlist id """
+
 
 
 @login_required
 def playlist_detail(request, playlist_id):
+    """ Allows viewing a playlist. Takes in request and playlist id """
     # Searches for playlist from id and returns a 404 error if not found
     # (only the owner's playlists are found; anyone else's is a 404)
     playlist = get_object_or_404(Playlist, id=playlist_id, user=request.user)
@@ -179,12 +183,13 @@ def playlist_detail(request, playlist_id):
     )
 
 
-""" Allows adding a song to playlist """
+
 
 
 @login_required
 @require_POST
 def add_song_to_playlist(request, song_id):
+    """ Allows adding a song to playlist.  Takes in a song id for context """
     # Searches for playlist and song from id and returns a 404 error if not found
     playlist_id = request.POST.get("playlist_id")
     # (both must belong to the logged-in user)
@@ -202,12 +207,14 @@ def add_song_to_playlist(request, song_id):
     return redirect("song_list")
 
 
-"""Allows removing a song from playlist without deleting the song itself """
+
 
 
 @login_required
 @require_POST
 def remove_song_from_playlist(request, playlist_id, song_id):
+    """Allows removing a song from playlist without deleting the song itself """
+
     # Searches for playlist and song from id and returns a 404 error if not found
     # (both must belong to the logged-in user)
     playlist = get_object_or_404(Playlist, id=playlist_id, user=request.user)
@@ -220,11 +227,12 @@ def remove_song_from_playlist(request, playlist_id, song_id):
     return redirect("playlist_detail", playlist_id=playlist.id)
 
 
-""" Renders the user's account page. Handles user password change """
+
 
 
 @login_required
 def my_account(request):
+    """ Renders the user's account page. Handles user password change """
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     form = None
     # If the user submits the form
@@ -257,6 +265,7 @@ def my_account(request):
 
 @login_required
 def edit_profile(request):
+    """Edit a profile or provide the form to do so"""
     profile, _ = UserProfile.objects.get_or_create(user=request.user)
     if request.method == "POST":
         form = EditProfileForm(request.POST, request.FILES, instance=profile, user=request.user)
@@ -276,19 +285,20 @@ def edit_profile(request):
     )
 
 
-"""
-Songs and artists similar to the currently playing song.
 
-The currently playing song is passed statelessly as ?title=&artist= (set by the
-info button on web results). With no song, we show a prompt instead of calling
-the API (Scenario 3). Recommendations are only offered for songs with real
-metadata — uploaded songs are gated out via Song.can_recommend, and the info
-button that reaches this view only appears on web/search results.
-"""
 
 
 @login_required
 def recommendations(request):
+    """
+    Songs and artists similar to the currently playing song.
+
+    The currently playing song is passed statelessly as ?title=&artist= (set by the
+    info button on web results). With no song, we show a prompt instead of calling
+    the API (Scenario 3). Recommendations are only offered for songs with real
+    metadata — uploaded songs are gated out via Song.can_recommend, and the info
+    button that reaches this view only appears on web/search results.
+    """
     title = request.GET.get("title", "").strip()
     artist = request.GET.get("artist", "").strip()
 
@@ -334,11 +344,11 @@ def artist_detail(request):
     return render(request, "crate/artist_detail.html", context)
 
 
-"""Upload a song to crate"""
 
 
 @login_required
 def upload_song(request):
+    """Upload a song to crate"""
     if request.method == "POST":
         form = SongForm(request.POST, request.FILES)
         # Song.clean()/save() read the audio file, validate it, and set minutes/seconds
@@ -352,15 +362,16 @@ def upload_song(request):
     return render(request, "crate/upload_song.html", {"form": form})
 
 
-"""
-Called by the upload page's JavaScript as soon as a file is chosen. Reads the
-file's tags (title/artist/album/genre) and returns them as JSON so the form
-can be pre-filled. Nothing is saved here. """
+
 
 
 @login_required
 @require_POST
 def song_metadata(request):
+    """
+    Called by the upload page's JavaScript as soon as a file is chosen. Reads the
+    file's tags (title/artist/album/genre) and returns them as JSON so the form
+    can be pre-filled. Nothing is saved here. """
     audio_file = request.FILES.get("audio_file")
     if audio_file is None:
         return JsonResponse({"error": "No file uploaded."}, status=400)
@@ -369,8 +380,8 @@ def song_metadata(request):
 
 @login_required
 @require_POST
-def song_delete(request, id):
-    song = get_object_or_404(Song, id=id, user=request.user)  # other users' songs are a 404
+def song_delete(request, song_id):
+    song = get_object_or_404(Song, id=song_id, user=request.user)  # other users' songs are a 404
     song.delete()
     return redirect("song_list")
 
@@ -379,8 +390,9 @@ def song_delete(request, id):
 SORT_CHOICES = ["title", "artist", "genre", "length"]
 
 
-# Recieves songs, what to sort by, and wheter it is ascending or descending
+
 def sort_songs(songs, sort, direction):
+    """ Recieves songs, what to sort by, and wheter it is ascending or descending"""
     descending = direction == "desc"
 
     def ordered(expression):
@@ -422,6 +434,7 @@ def _normalize(text):
 
 @login_required
 def search(request):
+    """Search both Crate and iTunes for a song or artist"""
     songs = Song.objects.filter(user=request.user)
 
     q = request.GET.get("q", "").strip()
@@ -486,6 +499,9 @@ def search(request):
 
 @login_required
 def edit_song(request, song_id):
+    """Edit a song or provide the form to do so.  
+    
+    Takes in a song id as context"""
     song = get_object_or_404(Song, id=song_id, user=request.user)
     if request.method == "POST":
         form = EditSongForm(request.POST, request.FILES, instance=song)
@@ -506,6 +522,9 @@ def edit_song(request, song_id):
 @require_POST
 @login_required
 def delete_account(request):
+    """Delete an account or provide the form to do so.
+    
+    Part of the account view"""
     form = DeleteAccountForm(request.POST, user=request.user)
 
     if form.is_valid():
