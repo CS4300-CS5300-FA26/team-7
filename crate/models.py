@@ -1,4 +1,5 @@
 """Song, Playlist and UserProfile models, plus helpers that read audio length and tags."""
+
 import mutagen
 from cloudinary_storage.storage import (
     MediaCloudinaryStorage,
@@ -141,7 +142,7 @@ class Song(models.Model):
 
     def _has_new_audio(self):
         """True when an audio file has been assigned but not yet stored."""
-        return bool(self.audio_file) and not self.audio_file._committed # pylint: disable=protected-access
+        return bool(self.audio_file) and not self.audio_file._committed  # pylint: disable=protected-access
 
     def _set_duration_from_audio(self):
         """Fill minutes/seconds from the new audio file. Returns False if unreadable."""

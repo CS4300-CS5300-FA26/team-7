@@ -30,10 +30,10 @@ def home_view(request):
 
 
 def signup_view(request):
-    """ Handles new-user registration.
+    """Handles new-user registration.
     On POST: validates the submitted signup form; if valid, creates the user,
     logs them in immediately, and sends them to the homepage.
-    On GET (or invalid form): shows a blank/re-rendered signup form. """
+    On GET (or invalid form): shows a blank/re-rendered signup form."""
     if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
@@ -391,8 +391,10 @@ def sort_songs(songs, sort, direction):
 
 # A royalty-free track played for web results (songs the user doesn't own).
 # Set this to your Cloudinary-hosted royalty-free audio in step 4.
-ROYALTY_FREE_AUDIO_URL = ("https://res.cloudinary.com/oxvrky66/video/upload/"
-                          "v1792950032/media/audio/Bennets_Conquest_nnadly.mp3")
+ROYALTY_FREE_AUDIO_URL = (
+    "https://res.cloudinary.com/oxvrky66/video/upload/"
+    "v1792950032/media/audio/Bennets_Conquest_nnadly.mp3"
+)
 
 
 def _normalize(text):

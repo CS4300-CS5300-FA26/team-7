@@ -1,4 +1,5 @@
 """Forms for song upload/editing, profile editing, signup and account deletion."""
+
 from django import forms
 from django.contrib.auth.forms import UserCreationForm
 from django.contrib.auth.models import User
@@ -8,8 +9,10 @@ from .models import Song, UserProfile
 
 class SongForm(forms.ModelForm):
     """Song upload form (Title, Artist, Genre, Album, File)"""
-    class Meta: # pylint: disable=too-few-public-methods
+
+    class Meta:  # pylint: disable=too-few-public-methods
         """Bind the form to Song and list the upload fields."""
+
         model = Song
         fields = ["title", "artist", "genre", "album", "audio_file"]
 
@@ -21,8 +24,10 @@ class SongForm(forms.ModelForm):
 
 class EditSongForm(forms.ModelForm):
     """Edit song form (title, artist, genre, album, year, cover)"""
-    class Meta: # pylint: disable=too-few-public-methods
+
+    class Meta:  # pylint: disable=too-few-public-methods
         """Bind the form to Song and list the editable fields."""
+
         model = Song
         fields = ["title", "artist", "genre", "album", "year", "cover"]
 
@@ -36,10 +41,12 @@ class EditSongForm(forms.ModelForm):
 
 class EditProfileForm(forms.ModelForm):
     """Form to edit profile."""
+
     email = forms.EmailField(required=False)
 
-    class Meta: # pylint: disable=too-few-public-methods
+    class Meta:  # pylint: disable=too-few-public-methods
         """Bind the form to UserProfile's display name and image."""
+
         model = UserProfile
         fields = ("display_name", "image")
 
@@ -79,11 +86,13 @@ class EditProfileForm(forms.ModelForm):
 
 class EmailUserCreationForm(UserCreationForm):  # pylint: disable=too-many-ancestors
     """Form for signup -- the default user fields + email"""
+
     # Explicitly define email to make it required (it is optional on the default User model)
     email = forms.EmailField(required=True)
 
     class Meta(UserCreationForm.Meta):  # pylint: disable=too-few-public-methods
         """Use the User model with username and email fields."""
+
         model = User
         fields = ("username", "email")
 
