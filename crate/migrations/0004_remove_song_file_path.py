@@ -4,14 +4,13 @@ from django.db import migrations
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('crate', '0003_song_file_path'),
+        ("crate", "0003_song_file_path"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='song',
-            name='file_path',
+            model_name="song",
+            name="file_path",
         ),
     ]

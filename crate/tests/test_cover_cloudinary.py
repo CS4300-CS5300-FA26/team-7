@@ -1,4 +1,5 @@
 """Cloudinary storage for song artwork."""
+
 from unittest.mock import patch
 
 from cloudinary_storage.storage import MediaCloudinaryStorage
@@ -19,7 +20,9 @@ class CoverCloudinaryTests(TestCase):
     @patch("cloudinary.uploader.upload")
     def test_cover_upload_uses_image_resource_and_cloudinary_url(self, upload):
         upload.return_value = {"public_id": "covers/test-cover"}
-        user = get_user_model().objects.create_user("cover-user", password="StrongPass123!")
+        user = get_user_model().objects.create_user(
+            "cover-user", password="StrongPass123!"
+        )
         cover = SimpleUploadedFile(
             "cover.png",
             # A valid one-pixel PNG.
@@ -29,7 +32,9 @@ class CoverCloudinaryTests(TestCase):
             ),
             content_type="image/png",
         )
-        song = Song.objects.create(title="Track", artist="Artist", user=user, cover=cover)
+        song = Song.objects.create(
+            title="Track", artist="Artist", user=user, cover=cover
+        )
         self.assertTrue(upload.called)
         self.assertEqual(upload.call_args.kwargs["resource_type"], "image")
         self.assertIn("res.cloudinary.com", song.cover.url)

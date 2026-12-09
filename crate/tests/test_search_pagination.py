@@ -2,17 +2,24 @@ from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.test import TestCase
-from django.urls import reverse 
+from django.urls import reverse
 
 from .helpers import STRONG_PASSWORD
 
 User = get_user_model()
 
 MANY = [
-    {"title": f"Song {i}", "artist": f"Artist {i}", "album": "Al",
-     "length": "3:00", "artwork": f"https://img/{i}.jpg", "itunes_url": "u"}
+    {
+        "title": f"Song {i}",
+        "artist": f"Artist {i}",
+        "album": "Al",
+        "length": "3:00",
+        "artwork": f"https://img/{i}.jpg",
+        "itunes_url": "u",
+    }
     for i in range(25)
 ]
+
 
 class PaginationTests(TestCase):
     def setUp(self):

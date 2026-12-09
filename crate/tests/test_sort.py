@@ -10,6 +10,7 @@ from unittest.mock import patch
 
 User = get_user_model()
 
+
 class SearchViewTests(TestCase):
     def setUp(self):
         self.user = User.objects.create_user("alice", password=STRONG_PASSWORD)
@@ -23,8 +24,12 @@ class SearchViewTests(TestCase):
         ]
         for title, artist, genre, minutes, seconds in rows:
             Song.objects.create(
-                title=title, artist=artist, genre=genre,
-                minutes=minutes, seconds=seconds, user=self.user,
+                title=title,
+                artist=artist,
+                genre=genre,
+                minutes=minutes,
+                seconds=seconds,
+                user=self.user,
             )
         self.client.force_login(self.user)
         # The search view now also queries MusicBrainz; these tests cover the
@@ -93,14 +98,22 @@ class SearchViewTests(TestCase):
         self.assertEqual(self.titles(sort="genre"), ["Kiwi", "Zebra", "apple", "Mango"])
 
     def test_sort_by_length_puts_unknown_length_last(self):
-        self.assertEqual(self.titles(sort="length"), ["apple", "Zebra", "Mango", "Kiwi"])
+        self.assertEqual(
+            self.titles(sort="length"), ["apple", "Zebra", "Mango", "Kiwi"]
+        )
 
     def test_descending_reverses_order(self):
-        self.assertEqual(self.titles(sort="title", dir="desc"), ["Zebra", "Mango", "Kiwi", "apple"])
-        self.assertEqual(self.titles(sort="length", dir="desc"), ["Mango", "Zebra", "apple", "Kiwi"])
+        self.assertEqual(
+            self.titles(sort="title", dir="desc"), ["Zebra", "Mango", "Kiwi", "apple"]
+        )
+        self.assertEqual(
+            self.titles(sort="length", dir="desc"), ["Mango", "Zebra", "apple", "Kiwi"]
+        )
 
     def test_descending_still_puts_blank_genre_last(self):
-        self.assertEqual(self.titles(sort="genre", dir="desc"), ["apple", "Zebra", "Kiwi", "Mango"])
+        self.assertEqual(
+            self.titles(sort="genre", dir="desc"), ["apple", "Zebra", "Kiwi", "Mango"]
+        )
 
     def test_invalid_sort_is_ignored(self):
         response = self.client.get(self.url, {"sort": "password; DROP TABLE"})
@@ -123,4 +136,6 @@ class SearchViewTests(TestCase):
         # "r" matches Zebra (Zebra) and apple (rock) only
         self.assertEqual(self.titles(q="r"), ["Zebra", "apple"])
         self.assertEqual(self.titles(q="r", sort="title"), ["apple", "Zebra"])
-        self.assertEqual(self.titles(q="r", sort="length", dir="desc"), ["Zebra", "apple"])
+        self.assertEqual(
+            self.titles(q="r", sort="length", dir="desc"), ["Zebra", "apple"]
+        )

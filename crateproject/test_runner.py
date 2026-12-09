@@ -1,4 +1,5 @@
 """Run tests without requiring a production collectstatic manifest."""
+
 from django.test.runner import DiscoverRunner
 from django.test.utils import override_settings
 
@@ -8,7 +9,9 @@ class StaticFilesTestRunner(DiscoverRunner):
         self._static_override = override_settings(
             STORAGES={
                 "default": {"BACKEND": "django.core.files.storage.FileSystemStorage"},
-                "staticfiles": {"BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"},
+                "staticfiles": {
+                    "BACKEND": "django.contrib.staticfiles.storage.StaticFilesStorage"
+                },
             }
         )
         self._static_override.enable()

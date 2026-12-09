@@ -3,25 +3,27 @@ from django.contrib.auth.models import User
 from django.contrib.auth.forms import UserCreationForm
 from .models import Song, UserProfile
 
+
 class SongForm(forms.ModelForm):
     class Meta:
         model = Song
-        fields = ['title', 'artist', 'genre', 'album', 'audio_file']
-        
+        fields = ["title", "artist", "genre", "album", "audio_file"]
+
     def __init__(self, *args, **kwargs):
         super().__init__(*args, **kwargs)
         # The model allows songs without audio (e.g. via admin), but the upload page needs a file.
-        self.fields['audio_file'].required = True
+        self.fields["audio_file"].required = True
+
 
 class EditSongForm(forms.ModelForm):
     class Meta:
         model = Song
-        fields = ['title', 'artist', 'genre', 'album', 'year', 'cover']
+        fields = ["title", "artist", "genre", "album", "year", "cover"]
 
     def clean_year(self):
-        year = self.cleaned_data.get('year')
+        year = self.cleaned_data.get("year")
         if year is not None and not 1000 <= year <= 9999:
-            raise forms.ValidationError('Enter a four-digit release year.')
+            raise forms.ValidationError("Enter a four-digit release year.")
         return year
 
 
@@ -40,27 +42,28 @@ class EditProfileForm(forms.ModelForm):
         self.fields["image"].error_messages["invalid_image"] = (
             "This file type is not supported."
         )
-        self.fields["image"].widget.attrs["accept"] = (
-            ".jpg,.jpeg,.png,.gif,.webp,.bmp"
-        )
+        self.fields["image"].widget.attrs["accept"] = ".jpg,.jpeg,.png,.gif,.webp,.bmp"
 
     def clean_email(self):
         email = self.cleaned_data["email"]
-        if email and User.objects.filter(email__iexact=email).exclude(
-            pk=self.user.pk
-        ).exists():
-            raise forms.ValidationError(
-                "A user with that email already exists."
-            )
+        if (
+            email
+            and User.objects.filter(email__iexact=email)
+            .exclude(pk=self.user.pk)
+            .exists()
+        ):
+            raise forms.ValidationError("A user with that email already exists.")
         return email
 
     def clean_image(self):
         image = self.cleaned_data.get("image")
         supported_formats = {"JPEG", "PNG", "GIF", "WEBP", "BMP"}
-        if image and getattr(getattr(image, "image", None), "format", None) not in supported_formats:
-            raise forms.ValidationError(
-                "This file type is not supported."
-            )
+        if (
+            image
+            and getattr(getattr(image, "image", None), "format", None)
+            not in supported_formats
+        ):
+            raise forms.ValidationError("This file type is not supported.")
         return image
 
     def save(self, commit=True):
@@ -70,6 +73,7 @@ class EditProfileForm(forms.ModelForm):
             self.user.save(update_fields=["email"])
         return profile
 
+
 class EmailUserCreationForm(UserCreationForm):
     # Explicitly define email to make it required (it is optional on the default User model)
     email = forms.EmailField(required=True)
@@ -78,12 +82,12 @@ class EmailUserCreationForm(UserCreationForm):
         model = User
         fields = ("username", "email")
 
-
     def clean_email(self):
         email = self.cleaned_data.get("email")
         if User.objects.filter(email__iexact=email).exists():
             raise forms.ValidationError("A user with that email already exists.")
         return email
+
 
 class DeleteAccountForm(forms.Form):
     username = forms.CharField(label="Username")
@@ -91,9 +95,7 @@ class DeleteAccountForm(forms.Form):
         label="Password",
         widget=forms.PasswordInput,
     )
-    confirm = forms.BooleanField(
-        label="I understand this action cannot be undone."
-    )
+    confirm = forms.BooleanField(label="I understand this action cannot be undone.")
 
     def __init__(self, *args, user, **kwargs):
         super().__init__(*args, **kwargs)

@@ -1,8 +1,10 @@
 # using regular expressions to find the link in the body of the email
 import re
+
 # split url into components retrieving the path.
 from urllib.parse import urlparse
 from django.contrib.auth import get_user_model
+
 # get emails from the outbox
 from django.core import mail
 from django.test import TestCase
@@ -29,7 +31,9 @@ class PasswordResetTests(TestCase):
     # test that a registered email is sent a reset link
     def test_registered_email_is_sent_a_reset_link(self):
         """When I enter my account's email, then I am sent a link to reset my password."""
-        response = self.client.post(reverse("password_reset"), {"email": "bob@example.com"})
+        response = self.client.post(
+            reverse("password_reset"), {"email": "bob@example.com"}
+        )
 
         # get path from the url in the email body, and check that it is a valid password reset link
         self.assertRedirects(response, reverse("password_reset_done"))
@@ -50,7 +54,9 @@ class PasswordResetTests(TestCase):
     # test that an unknown email is not sent a reset link
     def test_unknown_email_is_not_sent_anything(self):
         """When I enter an email not associated with a crate account, then no email is sent."""
-        response = self.client.post(reverse("password_reset"), {"email": "nobody@example.com"})
+        response = self.client.post(
+            reverse("password_reset"), {"email": "nobody@example.com"}
+        )
 
         # passes if no email is sent
         self.assertEqual(len(mail.outbox), 0)
@@ -59,7 +65,9 @@ class PasswordResetTests(TestCase):
 
     # test that an invalid email format is rejected
     def test_invalid_email_format_is_rejected(self):
-        response = self.client.post(reverse("password_reset"), {"email": "not-an-email"})
+        response = self.client.post(
+            reverse("password_reset"), {"email": "not-an-email"}
+        )
 
         # passes if the response is 200, form was re-rendered with errors
         self.assertEqual(response.status_code, 200)
@@ -87,7 +95,10 @@ class PasswordResetTests(TestCase):
         # submit the form with a new password
         response = self.client.post(
             form_url,
-            {"new_password1": "BrandNewPass-9876!", "new_password2": "BrandNewPass-9876!"},
+            {
+                "new_password1": "BrandNewPass-9876!",
+                "new_password2": "BrandNewPass-9876!",
+            },
         )
 
         # passes if redirected to password reset complete page
@@ -107,7 +118,10 @@ class PasswordResetTests(TestCase):
         # submit the form with mismatched passwords
         response = self.client.post(
             form_url,
-            {"new_password1": "BrandNewPass-9876!", "new_password2": "different-pass-123"},
+            {
+                "new_password1": "BrandNewPass-9876!",
+                "new_password2": "different-pass-123",
+            },
         )
 
         # passes if the form is re-rendered with errors and the response is 200
@@ -127,7 +141,10 @@ class PasswordResetTests(TestCase):
         # submit the form with a new password
         self.client.post(
             form_url,
-            {"new_password1": "BrandNewPass-9876!", "new_password2": "BrandNewPass-9876!"},
+            {
+                "new_password1": "BrandNewPass-9876!",
+                "new_password2": "BrandNewPass-9876!",
+            },
         )
 
         # try to use the same link again

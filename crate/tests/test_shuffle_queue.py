@@ -12,18 +12,19 @@ try:
     from selenium.webdriver.common.by import By
     from selenium.webdriver.chrome.options import Options
     from selenium.webdriver.support.ui import WebDriverWait
+
     SELENIUM = True
 except ImportError:
     SELENIUM = False
 
 # Tiny valid WAV so the <audio> element doesn't fire an error and skip tracks.
-SILENT_WAV = "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="
+SILENT_WAV = (
+    "data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA="
+)
 
 
 @unittest.skipUnless(SELENIUM, "selenium is not installed")
 class ShuffleQueueBrowserTests(LiveServerTestCase):
-
-
     ##########################
     # The Setup
     ##########################
@@ -57,7 +58,9 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
             {"id": str(n), "title": f"Song {n}", "artist": "Artist", "url": SILENT_WAV}
             for n in range(1, count + 1)
         ]
-        payload = json.dumps({"items": items, "index": index, "time": 0, "playing": False})
+        payload = json.dumps(
+            {"items": items, "index": index, "time": 0, "playing": False}
+        )
         self.driver.execute_script(
             "localStorage.setItem(arguments[0], arguments[1]);",
             f"crate-queue-{self.user.pk}",
@@ -81,7 +84,7 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
 
     # loads 8 songs, presses shuffle, checks that order is changed
     # Flaky since there is a chance the shuffle returns the exact same queue
-    @flaky(max_runs=3,min_passes=1)
+    @flaky(max_runs=3, min_passes=1)
     def test_shuffle_changes_queue_order(self):
         self.open_with_queue(count=8)
         before = self.titles()
@@ -89,9 +92,9 @@ class ShuffleQueueBrowserTests(LiveServerTestCase):
         self.driver.find_element(By.ID, "player-shuffle").click()
 
         after = self.titles()
-        self.assertNotEqual(before, after)             # order changed
+        self.assertNotEqual(before, after)  # order changed
         self.assertEqual(sorted(before), sorted(after))  # same songs, none lost
-        self.assertEqual(before[0], after[0])          # current song untouched
+        self.assertEqual(before[0], after[0])  # current song untouched
 
     # loads 2 songs, and checks if button is disabled
     def test_shuffle_button_disabled_with_fewer_than_two_upcoming(self):

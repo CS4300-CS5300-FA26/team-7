@@ -4,24 +4,23 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('crate', '0005_alter_song_audio_file'),
+        ("crate", "0005_alter_song_audio_file"),
     ]
 
     operations = [
         migrations.RemoveField(
-            model_name='song',
-            name='duration_seconds',
+            model_name="song",
+            name="duration_seconds",
         ),
         migrations.AddField(
-            model_name='song',
-            name='minutes',
+            model_name="song",
+            name="minutes",
             field=models.PositiveIntegerField(blank=True, null=True),
         ),
         migrations.AddField(
-            model_name='song',
-            name='seconds',
+            model_name="song",
+            name="seconds",
             field=models.PositiveIntegerField(blank=True, null=True),
         ),
     ]

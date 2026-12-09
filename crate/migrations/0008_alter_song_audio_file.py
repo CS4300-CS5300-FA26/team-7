@@ -5,15 +5,20 @@ from django.db import migrations, models
 
 
 class Migration(migrations.Migration):
-
     dependencies = [
-        ('crate', '0007_merge_20261016_0544'),
+        ("crate", "0007_merge_20261016_0544"),
     ]
 
     operations = [
         migrations.AlterField(
-            model_name='song',
-            name='audio_file',
-            field=models.FileField(blank=True, default='', null=True, storage=cloudinary_storage.storage.VideoMediaCloudinaryStorage, upload_to='audio/'),
+            model_name="song",
+            name="audio_file",
+            field=models.FileField(
+                blank=True,
+                default="",
+                null=True,
+                storage=cloudinary_storage.storage.VideoMediaCloudinaryStorage,
+                upload_to="audio/",
+            ),
         ),
     ]

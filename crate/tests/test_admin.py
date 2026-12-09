@@ -1,10 +1,10 @@
 from django.contrib.auth import get_user_model
 from django.test import override_settings, TestCase
 from django.urls import reverse
- 
+
 from crate.models import Playlist, Song
 from .helpers import STRONG_PASSWORD
- 
+
 User = get_user_model()
 
 # ============ ADMIN ==============
@@ -28,7 +28,9 @@ class AdminOwnershipTests(TestCase):
         self.assertContains(response, 'name="user"')
 
     def test_admin_lists_the_owner_column(self):
-        Song.objects.create(title="Owned", artist="L", audio_file="audio/l.mp3", user=self.alice)
+        Song.objects.create(
+            title="Owned", artist="L", audio_file="audio/l.mp3", user=self.alice
+        )
         response = self.client.get(reverse("admin:crate_song_changelist"))
         self.assertContains(response, "alice")
 
