@@ -1,3 +1,5 @@
+"""Song, Playlist and UserProfile models, plus helpers that read audio length and tags."""
+
 import mutagen
 from cloudinary_storage.storage import (
     MediaCloudinaryStorage,
@@ -14,12 +16,12 @@ def read_audio_length(fileobj):
     try:
         audio = mutagen.File(fileobj)
         length = None if audio is None else audio.info.length
-    except Exception:
+    except (mutagen.MutagenError, OSError, ValueError):
         length = None
     finally:
         try:
             fileobj.seek(0)  # leave the file ready to be saved to storage
-        except Exception:
+        except (OSError, ValueError):
             pass
     return length
 
@@ -39,7 +41,7 @@ def _first_text(sources, keys):
         for tags in sources:
             try:
                 values = tags.get(key)
-            except Exception:
+            except (KeyError, ValueError):
                 continue
             if isinstance(values, str):
                 values = [values]
@@ -62,19 +64,19 @@ def read_audio_metadata(fileobj):
         audio = mutagen.File(fileobj, easy=True)
         if getattr(audio, "tags", None):
             sources.append(audio.tags)
-    except Exception:
+    except (mutagen.MutagenError, OSError, ValueError):
         pass
     try:
         # Some files (notably FLAC) carry their tags in an ID3 header instead of,
         # or as well as, their own tag format. Native tags win when both exist.
         fileobj.seek(0)
         sources.append(EasyID3(fileobj))
-    except Exception:
+    except (mutagen.MutagenError, OSError, ValueError):
         pass
     finally:
         try:
             fileobj.seek(0)
-        except Exception:
+        except (OSError, ValueError):
             pass
 
     found = {}
@@ -140,7 +142,7 @@ class Song(models.Model):
 
     def _has_new_audio(self):
         """True when an audio file has been assigned but not yet stored."""
-        return bool(self.audio_file) and not self.audio_file._committed
+        return bool(self.audio_file) and not self.audio_file._committed  # pylint: disable=protected-access
 
     def _set_duration_from_audio(self):
         """Fill minutes/seconds from the new audio file. Returns False if unreadable."""
@@ -186,7 +188,7 @@ class Playlist(models.Model):
     created_at = models.DateTimeField(auto_now_add=True)
 
     def __str__(self):
-        return self.name
+        return str(self.name)
 
 
 class UserProfile(models.Model):
