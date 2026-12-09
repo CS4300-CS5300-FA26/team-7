@@ -197,7 +197,6 @@ TEST_RUNNER = "crateproject.test_runner.StaticFilesTestRunner"
 IS_PRODUCTION = "DYNO" in os.environ
 
 if IS_PRODUCTION and not DEBUG:
-    SECURE_PROXY_SSL_HEADER = ("HTTP_X_FORWARDED_PROTO", "https")  # Heroku sets this
     SECURE_SSL_REDIRECT = True
     SESSION_COOKIE_SECURE = True
     CSRF_COOKIE_SECURE = True

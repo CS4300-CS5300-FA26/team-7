@@ -1,8 +1,4 @@
-# Errors to logs
-
-# security
-
-# check expiration
+"""Views for Crate: auth, songs, playlists, search, recommendations and account pages."""
 
 import requests
 
@@ -29,16 +25,15 @@ from .forms import EmailUserCreationForm as UserCreationForm
 
 
 def home_view(request):
+    """Render the home page."""
     return render(request, "crate/home.html")
 
 
-""" Handles new-user registration.
- On POST: validates the submitted signup form; if valid, creates the user,
- logs them in immediately, and sends them to the homepage.
- On GET (or invalid form): shows a blank/re-rendered signup form. """
-
-
 def signup_view(request):
+    """ Handles new-user registration.
+    On POST: validates the submitted signup form; if valid, creates the user,
+    logs them in immediately, and sends them to the homepage.
+    On GET (or invalid form): shows a blank/re-rendered signup form. """
     if request.method == "POST":
         form = UserCreationForm(request.POST)
         if form.is_valid():
@@ -97,14 +92,14 @@ def song_list(request):
     )
 
     # allows this user's playlists to displayed on song page
-    playlists = Playlist.objects.filter(user=request.user)
+    user_playlists = Playlist.objects.filter(user=request.user)
     # pass the songs to the template as songs and render the page
     return render(
         request,
         "crate/song_list.html",
         {
             "songs": songs,
-            "playlists": playlists,
+            "playlists": user_playlists,
             "genre_options": genre_options,
             # pass current selections back so the form stays filled in after submitting
             "current_name": name,
@@ -119,13 +114,13 @@ def playlists(request):
     """Displays the user's playlists (newest first) plus the user's song list.
     The playlists populate the page's table; the songs feed the
     "Create Playlist" popup's song picker. Login required."""
-    playlists = Playlist.objects.filter(user=request.user).order_by("-created_at")
+    user_playlists = Playlist.objects.filter(user=request.user).order_by("-created_at")
     songs = Song.objects.filter(user=request.user).order_by("title")
     return render(
         request,
         "crate/playlists.html",
         {
-            "playlists": playlists,
+            "playlists": user_playlists,
             "songs": songs,
         },
     )
@@ -304,14 +299,12 @@ def recommendations(request):
     return render(request, "crate/recommendations.html", context)
 
 
-"""
-Artist page for a recommended artist: their songs and albums, from iTunes.
-Reached from the recommendations page via ?name=<artist>.
-"""
-
-
 @login_required
 def artist_detail(request):
+    """
+    Artist page for a recommended artist: their songs and albums, from iTunes.
+    Reached from the recommendations page via ?name=<artist>.
+    """
     name = request.GET.get("name", "").strip()
     context = {"name": name, "artist": None, "lookup_error": False}
     if name:
@@ -353,8 +346,9 @@ def song_metadata(request):
 
 @login_required
 @require_POST
-def song_delete(request, id):
-    song = get_object_or_404(Song, id=id, user=request.user)  # other users' songs are a 404
+def song_delete(request, song_id):
+    """Delete one of the user's songs (POST only), then go back to the song list."""
+    song = get_object_or_404(Song, id=song_id, user=request.user)  # other users' songs are a 404
     song.delete()
     return redirect("song_list")
 
@@ -397,7 +391,8 @@ def sort_songs(songs, sort, direction):
 
 # A royalty-free track played for web results (songs the user doesn't own).
 # Set this to your Cloudinary-hosted royalty-free audio in step 4.
-ROYALTY_FREE_AUDIO_URL = "https://res.cloudinary.com/oxvrky66/video/upload/v1792950032/media/audio/Bennets_Conquest_nnadly.mp3"
+ROYALTY_FREE_AUDIO_URL = ("https://res.cloudinary.com/oxvrky66/video/upload/"
+                          "v1792950032/media/audio/Bennets_Conquest_nnadly.mp3")
 
 
 def _normalize(text):

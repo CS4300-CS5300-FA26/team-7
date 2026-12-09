@@ -9,6 +9,10 @@ class StaticFilesTestRunner(DiscoverRunner):
     Inherits from Django's DiscoverRunner
     """
 
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self._static_override = None
+
     def setup_test_environment(self, **kwargs):
         self._static_override = override_settings(
             STORAGES={
