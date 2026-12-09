@@ -1,15 +1,14 @@
-"""Run tests without requiring a production collectstatic manifest.
-"""
+"""Run tests without requiring a production collectstatic manifest."""
 
 from django.test.runner import DiscoverRunner
 from django.test.utils import override_settings
 
 
-
 class StaticFilesTestRunner(DiscoverRunner):
-    """Run tests without requiring a production collectstatic manifest.  
+    """Run tests without requiring a production collectstatic manifest.
     Inherits from Django's DiscoverRunner
     """
+
     def setup_test_environment(self, **kwargs):
         self._static_override = override_settings(
             STORAGES={
