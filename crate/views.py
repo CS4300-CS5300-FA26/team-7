@@ -380,8 +380,8 @@ def song_metadata(request):
 
 @login_required
 @require_POST
-def song_delete(request, song_id):
-    song = get_object_or_404(Song, id=song_id, user=request.user)  # other users' songs are a 404
+def song_delete(request, id):
+    song = get_object_or_404(Song, id=id, user=request.user)  # other users' songs are a 404
     song.delete()
     return redirect("song_list")
 
