@@ -25,6 +25,12 @@ jobs:
         with:
           args: "check --select PL --fix --exit-zero --unsafe-fixes"
 
+          
+      - name: Format code with Ruff
+        uses: astral-sh/ruff-action@v4.1.0
+        with:
+          args: "format"
+
       - name: Commit auto-fixes
         uses: stefanzweifel/git-auto-commit-action@v7
         with:
