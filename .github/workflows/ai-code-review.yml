@@ -16,7 +16,7 @@ jobs:
       pull-requests: write
     steps:
       - name: PR Agent action step
-        uses: the-pr-agent/pr-agent@c5af43a14fc9830574e37edce3b7a85a31d68555
+        uses: the-pr-agent/pr-agent@dc8d4aedd95886ac6a03e567144f8dd20b6a8934
         env:
           OPENAI_KEY: ${{ secrets.OPENAI_API_KEY }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
